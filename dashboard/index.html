@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAILदृष्टि AI — Indian Railways Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    :root {
+      --ir-blue: #155da8;
+      --ir-blue-dark: #0c3a6b;
+      --ir-blue-deep: #07223f;
+      --ir-blue-light: #e8f1fa;
+      --ir-orange: #e06d1b;
+      --ir-red: #dc2626;
+      --ir-green: #16a34a;
+      --ir-amber: #d97706;
+      --ir-purple: #9333ea;
+      --bg: #eff4f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --ink: #0f172a;
+      --muted: #475569;
+      --rule: #cbd5e1;
+      --shadow-sm: 0 2px 6px rgba(12, 58, 107, 0.06);
+      --shadow-md: 0 10px 26px rgba(12, 58, 107, 0.12);
+      --font-scale: 1;
+    }
+
+    [data-theme="dark"] {
+      --bg: #000000;
+      --surface: #0b0f14;
+      --surface-2: #121821;
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --rule: #1e293b;
+      --ir-blue-light: #132238;
+      --ir-blue-dark: #60a5fa;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.55);
+      --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.72);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: calc(16px * var(--font-scale)); scroll-behavior: smooth; }
+    body {
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.2s, color 0.2s;
+      overflow-x: hidden;
+    }
+    .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+
+    /* Rapido-style bold geometric + Devanagari mixture wordmark */
+    .rd-wordmark {
+      font-family: "Syne", "Plus Jakarta Sans", sans-serif;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 2px;
+      line-height: 1;
+    }
+    .rd-wordmark .hi {
+      font-family: "Noto Sans Devanagari", sans-serif;
+      font-weight: 800;
+      color: var(--ir-orange);
+      letter-spacing: 0;
+    }
+
+    /* Video-Editing Style Spotlight / Focus Highlight Animation */
+    @keyframes fxSpotlight {
+      0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(224, 109, 27, 0.9), 0 0 0 0 rgba(21, 93, 168, 0.7);
+      }
+      45% {
+        transform: scale(1.022);
+        box-shadow: 0 0 0 6px rgba(224, 109, 27, 0.35), 0 18px 42px rgba(21, 93, 168, 0.38);
+      }
+      100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 2px rgba(224, 109, 27, 0.85), 0 10px 26px rgba(12, 58, 107, 0.16);
+      }
+    }
+    .fx-focus {
+      position: relative;
+      z-index: 5;
+      animation: fxSpotlight 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      border-color: var(--ir-orange) !important;
+    }
+    .fx-focus::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(110deg, transparent 20%, rgba(255,255,255,0.22) 50%, transparent 80%);
+      background-size: 200% 100%;
+      animation: fxSweep 0.75s ease-out;
+    }
+    @keyframes fxSweep {
+      0% { background-position: 150% 0; opacity: 1; }
+      100% { background-position: -50% 0; opacity: 0; }
+    }
+
+    /* Enlarged Masthead */
+    .masthead { background: var(--surface); border-bottom: 1px solid var(--rule); }
+    .masthead-inner {
+      max-width: 1440px; margin: 0 auto; padding: 20px 18px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+    }
+    .gov-lockup { display: flex; align-items: center; gap: 14px; }
+    .gov-crest { width: 46px; height: 58px; flex-shrink: 0; }
+    [data-theme="dark"] .gov-crest { filter: invert(1) opacity(0.9); }
+    .gov-lockup .kicker { font-size: 11.5px; font-weight: 700; color: var(--muted); letter-spacing: 0.01em; }
+    .gov-lockup h1 { font-size: 28px; color: var(--ir-blue-dark); margin-top: 2px; }
+    .gov-lockup p { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+    .header-search {
+      flex: 1; max-width: 420px; min-width: 220px;
+      display: flex; align-items: center;
+      border: 1.5px solid var(--rule); border-radius: 7px; background: var(--surface-2); overflow: hidden;
+    }
+    .header-search input { flex: 1; border: 0; outline: none; padding: 11px 14px; font-size: 13.5px; color: var(--ink); background: transparent; font-family: inherit; }
+    .header-search button { border: 0; background: var(--surface); color: var(--ink); padding: 11px 14px; cursor: pointer; font-size: 15px; border-left: 1px solid var(--rule); }
+
+    .masthead-right { display: flex; align-items: center; gap: 12px; }
+    .ir-logo-main { width: 54px; height: 54px; object-fit: contain; }
+    .util-icons { display: flex; align-items: center; gap: 6px; border-left: 1px solid var(--rule); padding-left: 12px; }
+    .util-btn {
+      background: var(--surface-2); border: 1px solid var(--rule); color: var(--ink);
+      min-width: 36px; height: 36px; padding: 0 9px; border-radius: 6px; cursor: pointer;
+      font-size: 12px; font-weight: 700; display: grid; place-items: center;
+    }
+    .util-btn.active, .util-btn:hover { background: var(--ir-blue-light); border-color: var(--ir-blue); color: var(--ir-blue-dark); }
+
+    /* Subnav */
+    .subnav {
+      position: sticky; top: 0; z-index: 50;
+      background: var(--surface); border-bottom: 2px solid var(--ir-blue);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+    }
+    .subnav-inner {
+      max-width: 1440px; margin: 0 auto; padding: 0 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; overflow-x: auto;
+    }
+    .nav-links { display: flex; align-items: center; white-space: nowrap; }
+    .nav-link {
+      background: transparent; color: var(--ink); border: 0;
+      padding: 12px 13px; font-size: 13px; font-weight: 700; cursor: pointer;
+      text-decoration: none; border-bottom: 3px solid transparent;
+    }
+    .nav-link:hover, .nav-link.active { color: var(--ir-blue-dark); border-bottom-color: var(--ir-blue); }
+    .nav-about {
+      background: var(--ir-blue); color: #fff; border: 0; white-space: nowrap;
+      padding: 7px 14px; font-size: 12px; font-weight: 700; cursor: pointer; border-radius: 5px; margin: 6px 0;
+    }
+
+    /* Carousel */
+    .carousel { max-width: 1440px; margin: 14px auto 0; padding: 0 16px; }
+    .carousel-frame {
+      position: relative; height: 280px; overflow: hidden;
+      border: 1px solid var(--rule); border-radius: 8px; background: #07223f; box-shadow: var(--shadow-md);
+    }
+    .slide { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity 0.6s ease; }
+    .slide.active { opacity: 1; pointer-events: auto; }
+    .slide img { width: 100%; height: 100%; object-fit: cover; display: block; filter: brightness(0.62); }
+    .slide-caption {
+      position: absolute; left: 0; right: 0; bottom: 0; padding: 20px 22px 40px;
+      background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.9));
+      color: #fff; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px;
+    }
+    .slide-chip { display: inline-block; background: var(--ir-orange); color: #fff; font-size: 10px; font-weight: 700; padding: 3px 8px; margin-bottom: 6px; border-radius: 3px; }
+    .slide-caption h2 { font-size: 22px; font-weight: 800; }
+    .slide-caption p { font-size: 13px; color: #e2eefb; max-width: 640px; margin-top: 3px; line-height: 1.45; }
+    .slide-btn { background: #fff; color: #0c3a6b; border: 0; padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer; border-radius: 5px; }
+    .arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 3; width: 34px; height: 42px; background: rgba(0,0,0,0.65); color: #fff; border: 1px solid rgba(255,255,255,0.28); cursor: pointer; font-size: 20px; border-radius: 4px; }
+    .arrow.prev { left: 8px; }
+    .arrow.next { right: 8px; }
+    .dots { position: absolute; left: 50%; bottom: 11px; transform: translateX(-50%); z-index: 3; display: flex; gap: 7px; }
+    .dot-btn { width: 20px; height: 5px; border: 0; border-radius: 3px; background: rgba(255,255,255,0.38); cursor: pointer; }
+    .dot-btn.active { background: #fff; width: 34px; }
+
+    .wrap { max-width: 1440px; margin: 0 auto; padding: 14px 16px 40px; }
+
+    /* KPI Strip */
+    .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+    .kpi-card { background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--ir-blue); border-radius: 7px; padding: 12px 14px; box-shadow: var(--shadow-sm); }
+    .kpi-card.crit { border-left-color: var(--ir-red); }
+    .kpi-card.fault { border-left-color: var(--ir-purple); }
+    .kpi-card.peak { border-left-color: var(--ir-orange); }
+    .kpi-card span { display: block; font-size: 10.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; }
+    .kpi-card strong { display: block; font-size: 22px; font-weight: 800; margin-top: 2px; }
+
+    /* Command Wall */
+    .wall { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; margin-bottom: 18px; }
+    .panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 7px; overflow: hidden; box-shadow: var(--shadow-sm); }
+    .panel-hd {
+      padding: 10px 14px; background: var(--ir-blue-light); border-bottom: 1px solid var(--rule);
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; font-weight: 700; color: var(--ir-blue-dark); text-transform: uppercase;
+    }
+    #corridorMap { height: 340px; width: 100%; background: #1e293b; z-index: 1; }
+    .timeline-box { padding: 11px; display: grid; gap: 9px; }
+    .line-card { border: 1px solid var(--rule); background: var(--surface-2); padding: 10px 12px; cursor: pointer; border-radius: 6px; transition: transform 0.2s, border-color 0.2s; }
+    .line-card:hover { transform: translateY(-1px); }
+    .line-card.active { border-color: var(--ir-blue); border-left: 4px solid var(--ir-blue); background: var(--surface); }
+    .line-top { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 700; align-items: center; }
+    .patri-track { position: relative; height: 24px; margin-top: 7px; display: flex; align-items: center; }
+    .rail-beam { position: relative; width: 100%; height: 4px; background: repeating-linear-gradient(90deg, var(--ir-blue) 0 12px, #64748b 12px 18px); border-radius: 2px; }
+    .station-dot { position: absolute; top: 50%; transform: translate(-50%, -50%); width: 10px; height: 10px; border-radius: 50%; background: var(--surface); border: 2.5px solid var(--ir-blue); }
+    .station-dot.start { left: 4%; }
+    .station-dot.end { left: 96%; }
+    .train-marker { position: absolute; top: 50%; transform: translate(-50%, -50%); padding: 2px 7px; font-size: 9px; font-weight: 700; color: #fff; background: var(--ir-blue); border: 1.5px solid #fff; border-radius: 999px; transition: left 0.8s linear; }
+    .train-marker.CRITICAL_WATCH { background: var(--ir-red); }
+    .train-marker.SENSOR_FAULT { background: var(--ir-purple); }
+    .stations-lbl { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+    /* Realistic Earthwork & Monsoon Stress Simulator */
+    .sim-panel {
+      background: var(--surface); border: 1px solid var(--rule); border-radius: 8px;
+      padding: 18px; margin-bottom: 18px; box-shadow: var(--shadow-sm); border-top: 3px solid var(--ir-orange);
+    }
+    .sim-hd { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .sim-hd h2 { font-size: 18px; font-weight: 800; color: var(--ir-blue-dark); }
+    .sim-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sim-btn { background: var(--surface-2); border: 1px solid var(--rule); color: var(--ink); padding: 6px 11px; border-radius: 5px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .sim-btn:hover, .sim-btn.active { background: var(--ir-blue); color: #fff; border-color: var(--ir-blue); }
+
+    .sim-grid { display: grid; grid-template-columns: 0.95fr 1.35fr; gap: 16px; align-items: stretch; }
+    .sim-controls { display: grid; gap: 11px; background: var(--surface-2); border: 1px solid var(--rule); border-radius: 7px; padding: 14px; }
+    .slider-row label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--ir-blue); cursor: pointer; height: 22px; }
+    .sim-toggle { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px dashed var(--rule); font-size: 12px; font-weight: 700; }
+
+    .sim-visual {
+      display: grid; grid-template-rows: 1fr auto; gap: 10px;
+      background: linear-gradient(180deg, #0b192c 0%, #16324f 52%, #0f1f33 100%);
+      border-radius: 7px; overflow: hidden; padding: 12px; color: #fff; position: relative;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .sim-svg-wrap { position: relative; width: 100%; height: 240px; border-radius: 5px; overflow: hidden; }
+    #rainOverlay { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 3; }
+    .rain-drop { position: absolute; width: 1.5px; height: 18px; background: linear-gradient(180deg, rgba(186,230,253,0), rgba(186,230,253,0.85)); border-radius: 2px; animation: rainFall linear infinite; }
+    @keyframes rainFall {
+      0% { transform: translateY(-25px) translateX(0); opacity: 0; }
+      15% { opacity: 1; }
+      100% { transform: translateY(270px) translateX(-24px); opacity: 0.2; }
+    }
+    .drain-flow { stroke-dasharray: 8 6; animation: drainAnim 0.7s linear infinite; }
+    @keyframes drainAnim { to { stroke-dashoffset: -14; } }
+
+    .sim-out { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; background: rgba(0,0,0,0.38); border: 1px solid rgba(255,255,255,0.14); border-radius: 6px; padding: 9px; text-align: center; }
+    .sim-out span { display: block; font-size: 9.5px; color: #cbd5e1; text-transform: uppercase; }
+    .sim-out strong { display: block; font-size: 13.5px; font-weight: 800; margin-top: 2px; }
+
+    /* Graded Action Matrix */
+    .action-matrix { background: var(--surface); border: 1px solid var(--rule); border-radius: 7px; padding: 15px; margin-bottom: 18px; box-shadow: var(--shadow-sm); }
+    .action-matrix-hd { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .action-matrix-hd h2 { font-size: 16.5px; font-weight: 800; color: var(--ir-blue-dark); }
+    .tier-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tier-tab { border: 1px solid var(--rule); background: var(--surface-2); color: var(--ink); padding: 6px 11px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .tier-tab.active[data-tier="SAFE"] { background: var(--ir-green); color: #fff; border-color: var(--ir-green); }
+    .tier-tab.active[data-tier="WATCH"] { background: var(--ir-amber); color: #fff; border-color: var(--ir-amber); }
+    .tier-tab.active[data-tier="WARNING"] { background: var(--ir-orange); color: #fff; border-color: var(--ir-orange); }
+    .tier-tab.active[data-tier="DANGER"] { background: var(--ir-red); color: #fff; border-color: var(--ir-red); }
+    .tier-detail { display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px; background: var(--surface-2); border: 1px solid var(--rule); border-radius: 6px; padding: 12px; font-size: 13px; }
+
+    /* Active Zones Grid */
+    .tv-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .filter-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .f-btn { background: var(--surface); color: var(--muted); border: 1px solid var(--rule); padding: 7px 12px; font-size: 12px; font-weight: 600; cursor: pointer; border-radius: 5px; }
+    .f-btn.active { background: var(--ir-blue); color: #fff; border-color: var(--ir-blue); }
+    .tv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px; }
+    .feed-card { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--ir-blue); padding: 15px; cursor: pointer; border-radius: 7px; box-shadow: var(--shadow-sm); transition: transform 0.2s; }
+    .feed-card:hover { transform: translateY(-2px); }
+    .feed-card.selected { border-color: var(--ir-blue); border-top: 4px solid var(--ir-orange); }
+    .feed-head { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+    .feed-head h3 { font-size: 15.5px; color: var(--ir-blue-dark); margin-top: 3px; font-weight: 700; }
+    .tag { font-size: 9.5px; font-weight: 700; padding: 3px 7px; border: 1px solid currentColor; border-radius: 999px; white-space: nowrap; }
+    .CRITICAL_WATCH { color: var(--ir-red); }
+    .NORMAL_RAIN { color: var(--ir-green); }
+    .SENSOR_FAULT { color: var(--ir-purple); }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--rule); font-size: 11.5px; }
+    .stats span { display: block; color: var(--muted); font-size: 10px; }
+
+    /* Readiness Pipeline Strip */
+    .readiness-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 22px; }
+    .ready-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 7px; padding: 12px 14px; }
+    .ready-badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 3px; background: var(--ir-blue-light); color: var(--ir-blue-dark); margin-bottom: 6px; }
+    .ready-card h4 { font-size: 13.5px; color: var(--ink); font-weight: 700; }
+    .ready-card p { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+
+    /* FAQs */
+    .faq-section h2 { font-size: 19px; color: var(--ir-blue-dark); margin-bottom: 11px; font-weight: 800; }
+    .faq-list { display: grid; gap: 9px; }
+    details.faq { background: var(--surface); border: 1px solid var(--rule); border-radius: 7px; box-shadow: var(--shadow-sm); }
+    details.faq[open] { border-color: var(--ir-blue); }
+    details.faq summary { list-style: none; padding: 13px 16px; font-weight: 700; font-size: 13.5px; cursor: pointer; display: flex; justify-content: space-between; color: var(--ir-blue-dark); }
+    details.faq summary::after { content: "+"; font-size: 18px; color: var(--ir-blue); }
+    details.faq[open] summary::after { content: "−"; }
+    details.faq p { padding: 0 16px 14px; font-size: 13px; line-height: 1.65; color: var(--muted); }
+
+    /* Interactive Abstract About Drawer */
+    .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.62); backdrop-filter: blur(3px); z-index: 70; display: none; }
+    .backdrop.open { display: block; }
+    .drawer { position: fixed; top: 0; right: -520px; width: min(500px, 96vw); height: 100vh; background: var(--surface); border-left: 3px solid var(--ir-orange); z-index: 80; transition: right 0.28s cubic-bezier(0.22, 1, 0.36, 1); display: flex; flex-direction: column; overflow: hidden; }
+    .drawer.open { right: 0; }
+    .drawer-hd { position: relative; z-index: 2; padding: 16px 20px; background: linear-gradient(120deg, var(--ir-blue-deep), var(--ir-blue)); color: #fff; display: flex; justify-content: space-between; align-items: center; }
+    .drawer-bd { position: relative; flex: 1; padding: 20px; overflow-y: auto; font-size: 13.5px; line-height: 1.65; color: var(--ink); }
+    .drawer-box { background: var(--ir-blue-light); border-left: 3px solid var(--ir-blue); padding: 12px 14px; margin: 12px 0; border-radius: 5px; }
+
+    /* Abstract Animated Orbs inside About */
+    .about-hero {
+      position: relative; overflow: hidden; border-radius: 12px; padding: 20px 18px; margin-bottom: 16px;
+      background: linear-gradient(135deg, #071b33 0%, #0e3866 55%, #164e87 100%);
+      color: #fff; border: 1px solid rgba(255,255,255,0.16);
+    }
+    .about-orb {
+      position: absolute; border-radius: 50%; filter: blur(24px); pointer-events: none; opacity: 0.55;
+      animation: orbFloat 7s ease-in-out infinite alternate;
+    }
+    .about-orb.one { width: 130px; height: 130px; background: #e06d1b; top: -35px; right: -25px; }
+    .about-orb.two { width: 110px; height: 110px; background: #38bdf8; bottom: -30px; left: -20px; animation-delay: -3s; }
+    @keyframes orbFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-18px, 14px) scale(1.18); }
+    }
+    .about-hero-inner { position: relative; z-index: 2; }
+    .about-kicker { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; background: rgba(224,109,27,0.28); border: 1px solid rgba(255,255,255,0.28); padding: 3px 9px; border-radius: 999px; margin-bottom: 8px; }
+    .about-hero h3 { font-family: "Syne", "Plus Jakarta Sans", sans-serif; font-size: 23px; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; }
+    .about-hero p { font-size: 12.8px; color: #dbeafe; margin-top: 7px; line-height: 1.55; }
+
+    .about-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
+    .about-tab {
+      border: 1px solid var(--rule); background: var(--surface-2); color: var(--muted);
+      padding: 8px 6px; border-radius: 7px; font-size: 11.5px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+    }
+    .about-tab.active { background: var(--ir-blue); color: #fff; border-color: var(--ir-blue); transform: translateY(-1px); }
+
+    .about-pane { animation: paneIn 0.28s ease; display: grid; gap: 10px; }
+    @keyframes paneIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .staff-card {
+      background: var(--surface-2); border: 1px solid var(--rule); border-left: 3px solid var(--ir-orange);
+      border-radius: 8px; padding: 12px 14px; transition: transform 0.2s, border-color 0.2s;
+    }
+    .staff-card:hover { transform: translateX(3px); border-color: var(--ir-blue); }
+    .staff-card h4 { font-size: 13.5px; font-weight: 800; color: var(--ir-blue-dark); margin-bottom: 3px; }
+    .staff-card p { font-size: 12.5px; color: var(--muted); line-height: 1.52; }
+
+    /* Floating Engineer Guide Mascot */
+    .guide-float { position: fixed; right: 18px; bottom: 14px; z-index: 60; display: flex; align-items: flex-end; gap: 10px; max-width: 420px; pointer-events: none; }
+    .guide-bubble { pointer-events: auto; background: var(--surface); color: var(--ink); border: 1.5px solid var(--ir-blue); border-radius: 14px 14px 2px 14px; padding: 11px 14px; font-size: 12.2px; line-height: 1.45; box-shadow: 0 10px 26px rgba(14, 67, 122, 0.24); }
+    .guide-bubble strong { display: block; color: var(--ir-blue-dark); font-size: 10.5px; text-transform: uppercase; margin-bottom: 3px; }
+    .guide-bubble .g-actions { display: flex; gap: 6px; margin-top: 7px; flex-wrap: wrap; }
+    .guide-bubble button { border: 0; background: var(--ir-blue-light); color: var(--ir-blue-dark); padding: 4px 9px; font-size: 11px; font-weight: 700; cursor: pointer; border-radius: 3px; }
+    .guide-avatar { pointer-events: auto; width: 124px; height: auto; object-fit: contain; cursor: pointer; filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.35)); animation: guideBob 3s ease-in-out infinite; }
+    @keyframes guideBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+
+    /* Footer with Faded Rail Image */
+    .ir-footer { position: relative; overflow: hidden; background: linear-gradient(135deg, rgba(7,34,63,0.96) 0%, rgba(12,58,107,0.92) 100%); color: #e8f2fc; border-top: 4px solid var(--ir-orange); margin-top: 24px; }
+    .ir-footer-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.18; pointer-events: none; }
+    .ir-footer-content { position: relative; z-index: 1; max-width: 1440px; margin: 0 auto; padding: 36px 18px 22px; display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 24px; }
+    .footer-brand { display: flex; align-items: flex-start; gap: 14px; }
+    .footer-brand img { width: 58px; height: 58px; object-fit: contain; background: #fff; border-radius: 50%; padding: 4px; flex-shrink: 0; }
+    .footer-brand .slogan { font-size: 12px; color: #fde6c8; font-weight: 600; margin-top: 4px; }
+    .footer-brand p { font-size: 12.5px; color: #c8def5; margin-top: 8px; line-height: 1.55; max-width: 420px; }
+    .footer-col h5 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #fff; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.2); }
+    .footer-col ul { list-style: none; display: grid; gap: 7px; font-size: 12.5px; }
+    .footer-col a { color: #cfe2f6; text-decoration: none; }
+    .footer-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .footer-chip { padding: 4px 9px; font-size: 11px; border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.08); border-radius: 3px; }
+    .footer-bottom { position: relative; z-index: 1; border-top: 1px solid rgba(255,255,255,0.16); background: rgba(4, 20, 38, 0.55); }
+    .footer-bottom-inner { max-width: 1440px; margin: 0 auto; padding: 12px 18px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font-size: 11.5px; color: #b9d3ee; }
+
+    /* Mobile Responsive */
+    @media (max-width: 960px) {
+      .wall, .sim-grid, .tier-detail, .ir-footer-content { grid-template-columns: 1fr; }
+      .kpi-strip, .readiness-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 680px) {
+      .tv-grid { grid-template-columns: 1fr; }
+      .stats, .sim-out { grid-template-columns: repeat(2, 1fr); }
+      .carousel-frame { height: 220px; }
+      .slide-caption h2 { font-size: 17px; }
+      .slide-caption p { font-size: 11.5px; }
+      .header-search { max-width: 100%; width: 100%; order: 3; }
+      .ir-logo-main { display: none; }
+      .util-icons { border-left: 0; padding-left: 0; }
+      #corridorMap { height: 260px; }
+      .guide-float { right: 10px; bottom: 10px; max-width: 88vw; }
+      .guide-avatar { width: 82px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="gov-lockup">
+        <svg class="gov-crest" viewBox="0 0 64 82" fill="none" aria-label="National emblem silhouette">
+          <circle cx="32" cy="15" r="7" fill="#1e293b" />
+          <path d="M16 28C16 23 23 21 32 21C41 21 48 23 48 28L45 43H19L16 28Z" fill="#1e293b" />
+          <rect x="20" y="45" width="24" height="6" rx="2" fill="#1e293b" />
+          <circle cx="32" cy="48" r="2.2" fill="#ffffff" />
+          <path d="M14 61H50L46 53H18L14 61Z" fill="#1e293b" />
+          <rect x="11" y="63" width="42" height="5" rx="2" fill="#1e293b" />
+        </svg>
+        <div>
+          <div class="kicker" id="kickerLine">Ministry of Railways · Lifeline of the Nation (राष्ट्र की जीवनरेखा)</div>
+          <h1 class="rd-wordmark">RAIL<span class="hi">दृष्टि</span><span>AI</span></h1>
+          <p>Earthwork Health &amp; Track Safety Command</p>
+        </div>
+      </div>
+
+      <div class="header-search">
+        <input id="globalSearch" type="search" placeholder="Search corridor, zone, KM post..." />
+        <button type="button" id="searchBtn" aria-label="Search">&#128269;</button>
+      </div>
+
+      <div class="masthead-right">
+        <img class="ir-logo-main" src="assets/ir-logo.png" alt="Indian Railways" onerror="this.style.display='none'" />
+        <div class="util-icons">
+          <button class="util-btn" id="themeBtn" title="Toggle Dark/Light Theme">🌙</button>
+          <button class="util-btn active" id="langEn" title="English">EN</button>
+          <button class="util-btn" id="langHi" title="Hindi">हिं</button>
+          <button class="util-btn" id="fontDec" title="Smaller text">A-</button>
+          <button class="util-btn" id="fontInc" title="Larger text">A+</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="subnav">
+    <div class="subnav-inner">
+      <div class="nav-links">
+        <a class="nav-link active" href="#topHero">Home</a>
+        <a class="nav-link" href="#mapSection">Map</a>
+        <a class="nav-link" href="#simSection">Simulator</a>
+        <a class="nav-link" href="#gridSection">Zones</a>
+        <a class="nav-link" href="#faqSection">FAQs</a>
+      </div>
+      <button class="nav-about" id="openAboutBtn">About</button>
+    </div>
+  </nav>
+
+  <section class="carousel" id="topHero">
+    <div class="carousel-frame">
+      <article class="slide active">
+        <img data-base="assets/hero-viaduct" alt="Jiribam Imphal Noney Valley Viaduct" />
+        <div class="slide-caption">
+          <div>
+            <span class="slide-chip mono">NFR · MANIPUR</span>
+            <h2>Jiribam–Imphal (Noney Valley Viaduct)</h2>
+            <p>High-pier valley slope monitoring, pore-pressure correlation &amp; pre-trigger fault capture.</p>
+          </div>
+          <button class="slide-btn mono" onclick="selectCorridor('MN-JI-01', true)">Inspect</button>
+        </div>
+      </article>
+      <article class="slide">
+        <img data-base="assets/tunnel-monsoon" alt="Rishikesh Karnaprayag Tunnel" />
+        <div class="slide-caption">
+          <div>
+            <span class="slide-chip mono">NR · UTTARAKHAND</span>
+            <h2>Rishikesh–Karnaprayag Portal Watch</h2>
+            <p>Separates healthy monsoon drainage from embankment settlement precursors.</p>
+          </div>
+          <button class="slide-btn mono" onclick="selectCorridor('UK-RK-04', true)">Inspect</button>
+        </div>
+      </article>
+      <article class="slide">
+        <img data-base="assets/nfr-monsoon-span" alt="Bairabi Sairang span" />
+        <div class="slide-caption">
+          <div>
+            <span class="slide-chip mono">NFR · MIZORAM</span>
+            <h2>Bairabi–Sairang Monsoon Twin</h2>
+            <p>Multi-sensor tilt, moisture &amp; drainage baselines with uncertainty-bounded risk scores.</p>
+          </div>
+          <button class="slide-btn mono" onclick="selectCorridor('NE-BS-01', true)">Inspect</button>
+        </div>
+      </article>
+      <button class="arrow prev" id="prevSlide" aria-label="Previous">&#8249;</button>
+      <button class="arrow next" id="nextSlide" aria-label="Next">&#8250;</button>
+      <div class="dots" id="carouselDots"></div>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <section class="kpi-strip mono">
+      <div class="kpi-card"><span>Corridors</span><strong id="kTotal">--</strong></div>
+      <div class="kpi-card crit"><span>Critical</span><strong id="kCrit" style="color:var(--ir-red)">--</strong></div>
+      <div class="kpi-card fault"><span>Probe Faults</span><strong id="kFault" style="color:var(--ir-purple)">--</strong></div>
+      <div class="kpi-card peak"><span>Peak Risk</span><strong id="kPeak">--</strong></div>
+    </section>
+
+    <section class="wall" id="mapSection">
+      <div class="panel">
+        <div class="panel-hd mono"><span>Live Corridor Map</span><span id="mapFocus">NFR · NR</span></div>
+        <div id="corridorMap"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-hd mono"><span>Corridor Status</span><span>Tap to Spotlight</span></div>
+        <div class="timeline-box" id="timelineList"></div>
+      </div>
+    </section>
+
+    <!-- Realistic Layered Earthwork & Monsoon Stress Simulator -->
+    <section class="sim-panel" id="simSection">
+      <div class="sim-hd">
+        <div>
+          <h2>Earthwork &amp; Monsoon Stress Simulator</h2>
+          <p style="font-size:12.5px;color:var(--muted);">Layered embankment cross-section with drainage outflow, water-table rise, pier tilt &amp; wire-cut isolation.</p>
+        </div>
+        <div class="sim-presets mono">
+          <button class="sim-btn active" onclick="applyPreset('NORMAL', this)">Normal Rain</button>
+          <button class="sim-btn" onclick="applyPreset('CLOUDBURST', this)">Cloudburst</button>
+          <button class="sim-btn" onclick="applyPreset('SLOPE', this)">Slope Creep</button>
+          <button class="sim-btn" onclick="applyPreset('FAULT', this)">Wire Cut</button>
+        </div>
+      </div>
+
+      <div class="sim-grid">
+        <div class="sim-controls mono">
+          <div class="slider-row">
+            <label><span>Rainfall Intensity</span><span id="vRain">18 mm/hr</span></label>
+            <input id="sRain" type="range" min="0" max="120" value="18" oninput="updateSim()" />
+          </div>
+          <div class="slider-row">
+            <label><span>Soil Saturation (Pore Water)</span><span id="vMoist">48%</span></label>
+            <input id="sMoist" type="range" min="10" max="100" value="48" oninput="updateSim()" />
+          </div>
+          <div class="slider-row">
+            <label><span>Slope / Pier Tilt</span><span id="vTilt">0.3°</span></label>
+            <input id="sTilt" type="range" min="0" max="50" value="3" oninput="updateSim()" />
+          </div>
+          <div class="slider-row">
+            <label><span>Sub-Surface Drainage Health</span><span id="vDrain">85%</span></label>
+            <input id="sDrain" type="range" min="10" max="100" value="85" oninput="updateSim()" />
+          </div>
+          <div class="sim-toggle">
+            <span>Wire Cut / Silent Telemetry</span>
+            <input id="sFault" type="checkbox" onchange="updateSim()" style="width:18px;height:18px;cursor:pointer;" />
+          </div>
+        </div>
+
+        <div class="sim-visual">
+          <div class="sim-svg-wrap">
+            <div id="rainOverlay"></div>
+            <svg viewBox="0 0 600 260" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-label="Realistic railway embankment cross-section">
+              <defs>
+                <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0b1d36"/>
+                  <stop offset="100%" stop-color="#1e3a5f"/>
+                </linearGradient>
+                <linearGradient id="soilTop" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#5c4033"/>
+                  <stop offset="100%" stop-color="#3b261b"/>
+                </linearGradient>
+                <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.72"/>
+                  <stop offset="100%" stop-color="#0284c7" stop-opacity="0.92"/>
+                </linearGradient>
+              </defs>
+
+              <rect x="0" y="0" width="600" height="260" fill="url(#skyGrad)"/>
+              <path d="M0,165 Q90,105 180,145 T390,125 T600,155 L600,260 L0,260 Z" fill="#132a44" opacity="0.75"/>
+              <path d="M0,190 Q140,140 270,175 T600,160 L600,260 L0,260 Z" fill="#0f2338"/>
+
+              <rect x="0" y="218" width="600" height="42" fill="#1e293b"/>
+              <path d="M0,218 L600,218" stroke="#334155" stroke-width="2" stroke-dasharray="10 6"/>
+
+              <polygon id="embankBody" points="25,218 145,112 455,112 575,218" fill="url(#soilTop)" style="transition:fill 0.35s;"/>
+              <polygon id="waterTable" points="55,218 120,170 480,170 545,218" fill="url(#waterGrad)" opacity="0.5" style="transition:all 0.35s;"/>
+
+              <line x1="25" y1="218" x2="145" y2="112" stroke="#4d7c0f" stroke-width="5"/>
+              <line x1="455" y1="112" x2="575" y2="218" stroke="#4d7c0f" stroke-width="5"/>
+
+              <path id="slipCrack" d="M415,118 Q438,155 470,190" stroke="#ef4444" stroke-width="2.5" fill="none" opacity="0" stroke-linecap="round"/>
+
+              <rect x="360" y="182" width="170" height="10" rx="3" fill="#475569" stroke="#94a3b8" stroke-width="1"/>
+              <line id="drainStream" class="drain-flow" x1="365" y1="187" x2="565" y2="187" stroke="#38bdf8" stroke-width="3.5" opacity="0.85"/>
+
+              <g id="trackGroup" style="transform-origin:300px 118px; transition:transform 0.35s ease;">
+                <polygon points="130,112 152,98 448,98 470,112" fill="#64748b"/>
+                <g fill="#cbd5e1">
+                  <rect x="165" y="95" width="16" height="5" rx="1"/>
+                  <rect x="200" y="95" width="16" height="5" rx="1"/>
+                  <rect x="235" y="95" width="16" height="5" rx="1"/>
+                  <rect x="270" y="95" width="16" height="5" rx="1"/>
+                  <rect x="305" y="95" width="16" height="5" rx="1"/>
+                  <rect x="340" y="95" width="16" height="5" rx="1"/>
+                  <rect x="375" y="95" width="16" height="5" rx="1"/>
+                  <rect x="410" y="95" width="16" height="5" rx="1"/>
+                </g>
+                <rect x="150" y="91" width="300" height="4" fill="#e2e8f0"/>
+
+                <g id="trainBody">
+                  <rect x="165" y="60" width="84" height="29" rx="4" fill="#155da8" stroke="#fff" stroke-width="1"/>
+                  <rect x="165" y="75" width="84" height="4" fill="#e06d1b"/>
+                  <g fill="#e0f2fe"><rect x="174" y="65" width="12" height="7" rx="1"/><rect x="192" y="65" width="12" height="7" rx="1"/><rect x="210" y="65" width="12" height="7" rx="1"/><rect x="228" y="65" width="12" height="7" rx="1"/></g>
+                  <rect x="249" y="77" width="6" height="4" fill="#334155"/>
+                  <path d="M255,60 L345,60 Q360,60 365,78 L365,89 L255,89 Z" fill="#0c3a6b" stroke="#fff" stroke-width="1"/>
+                  <rect x="255" y="75" width="108" height="4" fill="#e06d1b"/>
+                  <path d="M332,64 L348,64 Q354,65 357,73 L332,73 Z" fill="#bae6fd"/>
+                  <g fill="#e0f2fe"><rect x="266" y="65" width="12" height="7" rx="1"/><rect x="284" y="65" width="12" height="7" rx="1"/><rect x="302" y="65" width="12" height="7" rx="1"/></g>
+                  <polygon points="365,80 445,68 445,92" fill="#fef08a" opacity="0.22"/>
+                  <circle cx="182" cy="90" r="3.2" fill="#0f172a"/><circle cx="232" cy="90" r="3.2" fill="#0f172a"/>
+                  <circle cx="272" cy="90" r="3.2" fill="#0f172a"/><circle cx="342" cy="90" r="3.2" fill="#0f172a"/>
+                </g>
+
+                <rect x="134" y="72" width="4" height="36" fill="#94a3b8"/>
+                <circle id="sensorLed" cx="136" cy="70" r="4.5" fill="#22c55e" stroke="#fff" stroke-width="1"/>
+              </g>
+
+              <rect x="12" y="12" width="248" height="24" rx="4" fill="rgba(0,0,0,0.52)"/>
+              <text id="simBadge" x="20" y="28" fill="#86efac" font-size="11" font-weight="700" font-family="IBM Plex Mono">SAFE · DRAINAGE OK</text>
+              <text x="12" y="248" fill="#94a3b8" font-size="9.5" font-family="IBM Plex Mono">BEDROCK STRATA · PORE-WATER TELEMETRY · RAILदृष्टि AI</text>
+            </svg>
+          </div>
+          <div class="sim-out mono">
+            <div><span>Risk Score</span><strong id="oScore">22/100</strong></div>
+            <div><span>Alert Tier</span><strong id="oTier" style="color:#86efac;">SAFE</strong></div>
+            <div><span>Drain Flow</span><strong id="oDrain" style="color:#38bdf8;">85% OK</strong></div>
+            <div><span>Action</span><strong id="oSpeed">Normal</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="action-matrix" id="protocolSection">
+      <div class="action-matrix-hd">
+        <h2 id="protocolTitle">Graded Alert Protocol &amp; Field Action</h2>
+        <div class="tier-tabs mono">
+          <button class="tier-tab" data-tier="SAFE">SAFE</button>
+          <button class="tier-tab" data-tier="WATCH">WATCH</button>
+          <button class="tier-tab" data-tier="WARNING">WARNING</button>
+          <button class="tier-tab active" data-tier="DANGER">DANGER</button>
+        </div>
+      </div>
+      <div class="tier-detail" id="tierDetail"></div>
+    </section>
+
+    <div class="tv-header" id="gridSection">
+      <div class="filter-row mono">
+        <button class="f-btn active" data-f="ALL">All Corridors</button>
+        <button class="f-btn" data-f="INFRASTRUCTURE_ANOMALY">Active Risk</button>
+        <button class="f-btn" data-f="SENSOR_MALFUNCTION">Probe Alerts</button>
+        <button class="f-btn" data-f="ENVIRONMENTAL_CHANGE">Normal Rain</button>
+      </div>
+      <button class="f-btn mono" id="openSelectedBtn">Open Dispatch Brief</button>
+    </div>
+
+    <section class="tv-grid" id="tvGrid"></section>
+
+    <section class="readiness-grid">
+      <div class="ready-card">
+        <span class="ready-badge mono">API &amp; WALL</span>
+        <h4>Control-Room Telemetry</h4>
+        <p>Live corridor briefs, risk filtering, and India-bounded map replay.</p>
+      </div>
+      <div class="ready-card">
+        <span class="ready-badge mono">SIMULATOR</span>
+        <h4>Wokwi &amp; Edge Twins</h4>
+        <p>Multi-sensor tilt, moisture, and acoustic scenarios validated offline.</p>
+      </div>
+      <div class="ready-card">
+        <span class="ready-badge mono">FAULT LOGIC</span>
+        <h4>Probe Fault Isolation</h4>
+        <p>Missing channels isolate for wiring inspection instead of guessing safe.</p>
+      </div>
+      <div class="ready-card">
+        <span class="ready-badge mono">ROADMAP</span>
+        <h4>Field Radio &amp; App</h4>
+        <p>Low-connectivity gateway relays and inspector briefs for remote valleys.</p>
+      </div>
+    </section>
+
+    <section class="faq-section" id="faqSection">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <details class="faq" open>
+          <summary>How does RAILदृष्टि AI avoid false caution orders during heavy monsoon rain?</summary>
+          <p>Single-channel rainfall spikes do not trigger maximum alerts on their own. The fusion engine requires drainage baseline deviation and slope/pier tilt corroboration before escalating to WARNING or DANGER tiers.</p>
+        </details>
+        <details class="faq">
+          <summary>What happens when a slope or moisture sensor goes silent or has a wire cut?</summary>
+          <p>Dropped telemetry is isolated as a purple <code>SENSOR_FAULT</code> rather than falsely assumed SAFE. Field teams receive a wiring inspection brief without fabricating a risk score.</p>
+        </details>
+        <details class="faq">
+          <summary>Why are Manipur, Mizoram, Uttarakhand, and J&amp;K corridors prioritized?</summary>
+          <p>High-pier valley viaducts, steep Himalayan embankments, and tunnel portals experience rapid monsoon pore-water saturation and require structured pre-trigger diagnostics.</p>
+        </details>
+        <details class="faq">
+          <summary>How does the Earthwork &amp; Monsoon Stress Simulator reflect real physics?</summary>
+          <p>It visualizes layered embankment fill, rising pore-water saturation tables, sub-surface drainage outflow health, shear slip crack onset at high risk, and pier/track tilt rotation.</p>
+        </details>
+        <details class="faq">
+          <summary>Does this dashboard work offline or without the backend API?</summary>
+          <p>Yes. If the API is unreachable, the dashboard smoothly switches to verified demo snapshot data so the map, spotlight highlights, and simulator stay interactive.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <div class="backdrop" id="backdrop"></div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-hd">
+      <strong id="drawerTitle" class="rd-wordmark">RAIL<span class="hi">दृष्टि</span><span>AI</span></strong>
+      <button class="slide-btn" id="closeDrawer">Close</button>
+    </div>
+    <div class="drawer-bd" id="drawerBody"></div>
+  </aside>
+
+  <!-- Floating Engineer Guide Mascot -->
+  <div class="guide-float" id="guideFloat">
+    <div class="guide-bubble" id="guideBubble">
+      <strong>Corridor Guide</strong>
+      <div id="guideMsg">Click any corridor card or timeline row to spotlight it with live telemetry.</div>
+      <div class="g-actions">
+        <button id="guideNext">Next Tip</button>
+        <button id="guideDrawer">Dispatch Brief</button>
+        <button id="guideHide">Hide</button>
+      </div>
+    </div>
+    <img class="guide-avatar" id="guideImg" data-base="assets/engineer-mascot" alt="Engineer Guide" />
+  </div>
+
+  <!-- Footer with Faded Rail Image -->
+  <footer class="ir-footer">
+    <img class="ir-footer-bg" data-base="assets/nfr-monsoon-span" alt="" aria-hidden="true" />
+    <div class="ir-footer-content">
+      <div class="footer-brand">
+        <img src="assets/ir-logo.png" alt="Indian Railways" onerror="this.style.display='none'" />
+        <div>
+          <h4 class="rd-wordmark" style="font-size:19px;">RAIL<span class="hi">दृष्टि</span><span>AI</span></h4>
+          <div class="slogan mono">Lifeline of the Nation · राष्ट्र की जीवनरेखा</div>
+          <p>Corridor earthwork health and fault-aware monitoring prototype aligned with Indian Railways safety operations.</p>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h5>Quick Navigation</h5>
+        <ul>
+          <li><a href="#topHero">Featured Corridors</a></li>
+          <li><a href="#mapSection">Live Corridor Map</a></li>
+          <li><a href="#simSection">Monsoon Simulator</a></li>
+          <li><a href="#faqSection">FAQs</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Monitored Zones</h5>
+        <div class="footer-chips mono">
+          <span class="footer-chip">NFR · Manipur</span>
+          <span class="footer-chip">NFR · Mizoram</span>
+          <span class="footer-chip">NR · Uttarakhand</span>
+          <span class="footer-chip">NR · J&amp;K</span>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom mono">
+      <div class="footer-bottom-inner">
+        <span>© 2026 RAILदृष्टि AI · Corridor Safety Prototype</span>
+        <span>Lifeline of the Nation · राष्ट्र की जीवनरेखा</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const API = ["127.0.0.1", "localhost"].includes(location.hostname)
+      ? "http://127.0.0.1:8000"
+      : "https://rail-drishti-api.onrender.com";
+
+    const ASSET_EXT = {
+      "assets/engineer-mascot": "png",
+      "assets/hero-viaduct": "webp",
+      "assets/ir-logo": "png",
+      "assets/nfr-monsoon-span": "png",
+      "assets/tunnel-monsoon": "webp"
+    };
+
+    const COORDS = {
+      "MN-JI-01": { from: [24.80, 93.02], to: [24.81, 93.93], label: "Jiribam → Imphal" },
+      "NE-BS-01": { from: [24.75, 92.53], to: [23.73, 92.72], label: "Bairabi → Sairang" },
+      "UK-RK-04": { from: [30.08, 78.26], to: [30.33, 79.13], label: "Rishikesh → Karnaprayag" },
+      "JK-USB-09": { from: [32.72, 74.85], to: [33.74, 75.15], label: "Jammu → Banihal" }
+    };
+    const FALLBACK_ITEMS = [
+      { id: "MN-JI-01", zone: "NFR", name: "Jiribam–Imphal Viaduct", km_post: "KM 112.4", status: "CRITICAL_WATCH", diagnosis: "INFRASTRUCTURE_ANOMALY", risk_score: 84, telemetry: { rainfall_mm_hr: 42, soil_moisture_pct: 88, tilt_deg: 1.9 }, recommended_action: "Dispatch PWI slope inspection & impose temporary speed watch." },
+      { id: "NE-BS-01", zone: "NFR", name: "Bairabi–Sairang Span", km_post: "KM 64.0", status: "SENSOR_FAULT", diagnosis: "SENSOR_MALFUNCTION", risk_score: null, telemetry: { rainfall_mm_hr: 29, soil_moisture_pct: null, tilt_deg: null }, recommended_action: "Channel silent — mark UNKNOWN and verify tilt/moisture probe." },
+      { id: "UK-RK-04", zone: "NR", name: "Rishikesh–Karnaprayag Portal", km_post: "KM 48.2", status: "NORMAL_RAIN", diagnosis: "ENVIRONMENTAL_CHANGE", risk_score: 26, telemetry: { rainfall_mm_hr: 18, soil_moisture_pct: 52, tilt_deg: 0.2 }, recommended_action: "Healthy drainage response; continue scheduled telemetry." }
+    ];
+    const PROTOCOLS = {
+      SAFE: { meaning: "Baselines normal; drainage absorbing runoff.", action: "Standard scheduled patrol; no restriction." },
+      WATCH: { meaning: "Elevated moisture or early trend shift on one axis.", action: "Increase polling interval; pre-stage section engineer." },
+      WARNING: { meaning: "Corroborated tilt + saturation approaching threshold.", action: "Issue caution order; verify adjacent portal nodes." },
+      DANGER: { meaning: "Multi-sensor corroboration of active instability.", action: "Immediate block/hold review & emergency dispatch." }
+    };
+    const PRESETS = {
+      NORMAL: { rain: 18, moist: 48, tilt: 3, drain: 85, fault: false },
+      CLOUDBURST: { rain: 95, moist: 90, tilt: 14, drain: 35, fault: false },
+      SLOPE: { rain: 44, moist: 82, tilt: 34, drain: 45, fault: false },
+      FAULT: { rain: 36, moist: 60, tilt: 5, drain: 70, fault: true }
+    };
+
+    // Theme Toggle
+    const themeBtn = document.getElementById("themeBtn");
+    function setTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      localStorage.setItem("rd_theme", t);
+      themeBtn.textContent = t === "dark" ? "☀️" : "🌙";
+    }
+    setTheme(localStorage.getItem("rd_theme") || "light");
+    themeBtn.onclick = () => setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+
+    // Font Scale & Language
+    let fontScale = 1, activeTier = "DANGER", tipIdx = 0;
+    const applyFontScale = () => document.documentElement.style.setProperty("--font-scale", String(fontScale));
+    document.getElementById("fontDec").onclick = () => { fontScale = Math.max(0.9, fontScale - 0.05); applyFontScale(); };
+    document.getElementById("fontInc").onclick = () => { fontScale = Math.min(1.15, fontScale + 0.05); applyFontScale(); };
+
+    function setLang(next) {
+      document.getElementById("langEn").classList.toggle("active", next === "en");
+      document.getElementById("langHi").classList.toggle("active", next === "hi");
+      const kicker = document.getElementById("kickerLine");
+      if (kicker) {
+        kicker.textContent = next === "hi"
+          ? "रेल मंत्रालय · राष्ट्र की जीवनरेखा (Lifeline of the Nation)"
+          : "Ministry of Railways · Lifeline of the Nation (राष्ट्र की जीवनरेखा)";
+      }
+      document.getElementById("protocolTitle").textContent = next === "hi"
+        ? "स्तरीय चेतावनी प्रोटोकॉल और कार्रवाई"
+        : "Graded Alert Protocol & Field Action";
+      renderTier(activeTier);
+    }
+    document.getElementById("langEn").onclick = () => setLang("en");
+    document.getElementById("langHi").onclick = () => setLang("hi");
+
+    function swapAsset(imgEl) {
+      const base = imgEl.dataset.base;
+      const preferred = ASSET_EXT[base];
+      const exts = preferred
+        ? [preferred, "png", "webp", "jpg", "jpeg"].filter((v, i, a) => a.indexOf(v) === i)
+        : ["webp", "png", "jpg", "jpeg"];
+      let idx = Number(imgEl.dataset.extIdx || 0);
+      if (idx >= exts.length) { imgEl.style.opacity = "0"; return; }
+      imgEl.dataset.extIdx = String(idx + 1);
+      imgEl.src = `${base}.${exts[idx]}`;
+    }
+    document.querySelectorAll("img[data-base]").forEach(img => { img.onerror = () => swapAsset(img); swapAsset(img); });
+
+    let items = [], filter = "ALL", searchQuery = "", selected = null, latestBrief = null, map, markers = {}, animPhase = 0;
+
+    function renderTier(tier) {
+      activeTier = tier;
+      document.querySelectorAll(".tier-tab").forEach(b => b.classList.toggle("active", b.dataset.tier === tier));
+      const p = PROTOCOLS[tier];
+      document.getElementById("tierDetail").innerHTML = `
+        <div><strong class="mono">${tier} — Condition</strong><p style="margin-top:4px;color:var(--muted);">${p.meaning}</p></div>
+        <div><strong class="mono">Required Action</strong><p style="margin-top:4px;color:var(--ink);">${p.action}</p></div>
+      `;
+    }
+    document.querySelectorAll(".tier-tab").forEach(b => b.onclick = () => renderTier(b.dataset.tier));
+    renderTier("DANGER");
+
+    function applyPreset(name, btn) {
+      document.querySelectorAll(".sim-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      const p = PRESETS[name];
+      document.getElementById("sRain").value = p.rain;
+      document.getElementById("sMoist").value = p.moist;
+      document.getElementById("sTilt").value = p.tilt;
+      document.getElementById("sDrain").value = p.drain;
+      document.getElementById("sFault").checked = p.fault;
+      updateSim();
+    }
+
+    function renderRain(mm) {
+      const box = document.getElementById("rainOverlay");
+      const count = Math.min(54, Math.round(mm / 2.2));
+      let html = "";
+      for (let i = 0; i < count; i++) {
+        const left = (i * 23) % 100;
+        const dur = Math.max(0.32, 1.25 - mm / 130).toFixed(2);
+        const delay = ((i * 0.11) % 1).toFixed(2);
+        html += `<div class="rain-drop" style="left:${left}%;animation-duration:${dur}s;animation-delay:-${delay}s;"></div>`;
+      }
+      box.innerHTML = html;
+    }
+
+    function updateSim() {
+      const rain = +document.getElementById("sRain").value;
+      const moist = +document.getElementById("sMoist").value;
+      const tilt = +document.getElementById("sTilt").value / 10;
+      const drain = +document.getElementById("sDrain").value;
+      const fault = document.getElementById("sFault").checked;
+
+      document.getElementById("vRain").textContent = `${rain} mm/hr`;
+      document.getElementById("vMoist").textContent = `${moist}%`;
+      document.getElementById("vTilt").textContent = `${tilt.toFixed(1)}°`;
+      document.getElementById("vDrain").textContent = `${drain}%`;
+
+      renderRain(rain);
+      document.getElementById("trackGroup").style.transform = `rotate(${(tilt * 1.45).toFixed(1)}deg)`;
+
+      const topY = Math.round(205 - (moist / 100) * 78);
+      const wt = document.getElementById("waterTable");
+      wt.setAttribute("points", `${Math.round(45 + (100 - moist) * 0.4)},218 ${Math.round(135 - moist * 0.12)},${topY} ${Math.round(465 + moist * 0.12)},${topY} ${Math.round(555 - (100 - moist) * 0.4)},218`);
+      wt.setAttribute("opacity", (0.25 + moist / 145).toFixed(2));
+
+      const ds = document.getElementById("drainStream");
+      ds.style.animationDuration = `${Math.max(0.28, 1.4 - drain / 100).toFixed(2)}s`;
+      ds.setAttribute("opacity", drain < 35 ? "0.28" : "0.9");
+      document.getElementById("oDrain").textContent = drain < 35 ? `${drain}% CLOG` : `${drain}% OK`;
+
+      const badge = document.getElementById("simBadge");
+      const led = document.getElementById("sensorLed");
+      const crack = document.getElementById("slipCrack");
+      const oScore = document.getElementById("oScore");
+      const oTier = document.getElementById("oTier");
+      const oSpeed = document.getElementById("oSpeed");
+
+      if (fault) {
+        badge.textContent = "PROBE SILENT · MARKED UNKNOWN";
+        badge.setAttribute("fill", "#d8b4fe");
+        led.setAttribute("fill", "#a855f7");
+        crack.setAttribute("opacity", "0");
+        oScore.textContent = "UNKNOWN";
+        oTier.textContent = "FAULT";
+        oTier.style.color = "#d8b4fe";
+        oSpeed.textContent = "Check Wire";
+        document.getElementById("guideMsg").textContent = "Sensor channel silent — inspect field wiring before clearing section.";
+        return;
+      }
+
+      const raw = rain * 0.30 + moist * 0.32 + (tilt * 18) * 0.34 + (100 - drain) * 0.24;
+      const score = Math.min(100, Math.max(5, Math.round(raw)));
+      let tier = "SAFE", color = "#86efac", speed = "Normal";
+      if (score >= 75) { tier = "DANGER"; color = "#fca5a5"; speed = "Hold / Stop"; }
+      else if (score >= 55) { tier = "WARNING"; color = "#fdba74"; speed = "Caution"; }
+      else if (score >= 35) { tier = "WATCH"; color = "#fde047"; speed = "Extra Poll"; }
+
+      crack.setAttribute("opacity", score >= 60 ? ((score - 55) / 45).toFixed(2) : "0");
+      led.setAttribute("fill", color);
+      badge.setAttribute("fill", color);
+      badge.textContent = `${tier} · RISK ${score}/100`;
+      oScore.textContent = `${score}/100`;
+      oTier.textContent = tier;
+      oTier.style.color = color;
+      oSpeed.textContent = speed;
+      renderTier(tier);
+    }
+
+    let slideIdx = 0;
+    const slides = [...document.querySelectorAll(".slide")];
+    const dotsWrap = document.getElementById("carouselDots");
+    function renderSlides() {
+      slides.forEach((s, i) => s.classList.toggle("active", i === slideIdx));
+      [...dotsWrap.children].forEach((d, i) => d.classList.toggle("active", i === slideIdx));
+    }
+    slides.forEach((_, i) => {
+      const b = document.createElement("button");
+      b.className = "dot-btn" + (i === 0 ? " active" : "");
+      b.addEventListener("click", () => { slideIdx = i; renderSlides(); });
+      dotsWrap.appendChild(b);
+    });
+    document.getElementById("prevSlide").onclick = () => { slideIdx = (slideIdx - 1 + slides.length) % slides.length; renderSlides(); };
+    document.getElementById("nextSlide").onclick = () => { slideIdx = (slideIdx + 1) % slides.length; renderSlides(); };
+    setInterval(() => { slideIdx = (slideIdx + 1) % slides.length; renderSlides(); }, 4500);
+
+    function initMap() {
+      if (!window.L) return;
+      map = L.map("corridorMap", { zoomControl: true, minZoom: 4, maxBounds: L.latLngBounds([6.0, 67.5], [38.0, 98.5]), maxBoundsViscosity: 0.85 });
+      map.fitBounds(L.latLngBounds([22.5, 74.0], [34.5, 95.0]));
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 13, attribution: "&copy; OpenStreetMap" }).addTo(map);
+    }
+
+    function syncMap() {
+      if (!map) return;
+      Object.values(markers).forEach(l => map.removeLayer(l));
+      markers = {};
+      items.forEach((c, idx) => {
+        const cfg = COORDS[c.id] || { from: [25.5, 91.5], to: [26.0, 92.5], label: c.name };
+        const color = c.status === "CRITICAL_WATCH" ? "#dc2626" : c.status === "SENSOR_FAULT" ? "#9333ea" : "#155da8";
+        const line = L.polyline([cfg.from, cfg.to], { color, weight: c.id === selected ? 6 : 3 }).addTo(map);
+        const t = ((animPhase + idx * 0.23) % 1);
+        const m = L.circleMarker([cfg.from[0] + (cfg.to[0] - cfg.from[0]) * t, cfg.from[1] + (cfg.to[1] - cfg.from[1]) * t], {
+          radius: c.id === selected ? 10 : 7, color: "#fff", weight: 2, fillColor: c.status === "NORMAL_RAIN" ? "#16a34a" : color, fillOpacity: 1
+        }).addTo(map).bindPopup(`<strong>${c.name}</strong><br/>${c.status}`);
+        m.on("click", () => selectCorridor(c.id, true));
+        line.on("click", () => selectCorridor(c.id, true));
+        markers[c.id] = L.layerGroup([line, m]);
+      });
+    }
+
+    function renderTimeline() {
+      document.getElementById("timelineList").innerHTML = items.map((c, idx) => {
+        const cfg = COORDS[c.id] || { label: "Start → End" };
+        const [stnA, stnB] = cfg.label.split(" → ");
+        const pct = Math.round(((animPhase + idx * 0.23) % 1) * 86 + 7);
+        return `
+          <div class="line-card ${c.id === selected ? "active" : ""}" data-cid="${c.id}" onclick="selectCorridor('${c.id}', true)">
+            <div class="line-top"><span>${c.name}</span><span class="tag mono ${c.status}">${c.status}</span></div>
+            <div class="patri-track"><div class="rail-beam"></div><span class="station-dot start"></span><span class="station-dot end"></span><span class="train-marker mono ${c.status}" style="left:${pct}%">TRAIN</span></div>
+            <div class="stations-lbl mono"><span>${stnA || "Start"}</span><span>${c.km_post}</span><span>${stnB || "End"}</span></div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderTvGrid() {
+      const q = searchQuery.trim().toLowerCase();
+      const visible = items.filter(c => (filter === "ALL" || c.diagnosis === filter) && (!q || `${c.name} ${c.zone} ${c.km_post} ${c.id}`.toLowerCase().includes(q)));
+      document.getElementById("tvGrid").innerHTML = visible.map(c => {
+        const t = c.telemetry || {};
+        const score = typeof c.risk_score === "number" ? `${c.risk_score}/100` : "UNKNOWN";
+        return `
+          <article class="feed-card ${c.id === selected ? "selected" : ""}" data-cid="${c.id}" onclick="selectCorridor('${c.id}', true)">
+            <div class="feed-head"><div><div class="mono" style="font-size:11px;color:var(--muted);">${c.id} · ${c.zone}</div><h3>${c.name}</h3></div><span class="tag mono ${c.status}">${c.status}</span></div>
+            <div class="stats mono">
+              <div><span>Risk</span><strong>${score}</strong></div>
+              <div><span>Rain</span><strong>${t.rainfall_mm_hr ?? "N/A"} mm/h</strong></div>
+              <div><span>Moisture</span><strong>${t.soil_moisture_pct ?? "N/A"}%</strong></div>
+              <div><span>Tilt</span><strong>${t.tilt_deg ?? "N/A"}°</strong></div>
+            </div>
+          </article>`;
+      }).join("") || `<div class="feed-card mono">No corridors match "${searchQuery}".</div>`;
+    }
+
+    function triggerFxSpotlight(id) {
+      document.querySelectorAll(".fx-focus").forEach(el => el.classList.remove("fx-focus"));
+      document.querySelectorAll(`[data-cid="${id}"]`).forEach(el => {
+        void el.offsetWidth;
+        el.classList.add("fx-focus");
+      });
+    }
+
+    async function selectCorridor(id, withFx = false) {
+      selected = id;
+      renderTimeline(); renderTvGrid(); syncMap();
+      if (withFx) triggerFxSpotlight(id);
+      const row = items.find(x => x.id === id);
+      if (row && COORDS[id]) document.getElementById("mapFocus").textContent = `${row.id} · ${COORDS[id].label}`;
+      try {
+        const res = await fetch(`${API}/api/corridors/${id}/brief`);
+        latestBrief = await res.json();
+        document.getElementById("guideMsg").textContent = `${latestBrief.corridor || row.name}: ${latestBrief.recommended_action}`;
+      } catch {
+        latestBrief = row || null;
+        if (row) document.getElementById("guideMsg").textContent = `${row.name}: ${row.recommended_action}`;
+      }
+    }
+
+    function renderAboutTab(tab) {
+      document.querySelectorAll(".about-tab").forEach(b => b.classList.toggle("active", b.dataset.atab === tab));
+      const pane = document.getElementById("aboutPane");
+      if (!pane) return;
+      if (tab === "overview") {
+        pane.innerHTML = `
+          <div class="staff-card">
+            <h4>Built for Live Track Safety</h4>
+            <p>RAILदृष्टि AI helps railway control rooms and field staff catch embankment stress, waterlogging, and slope creep early — before they force emergency blocks.</p>
+          </div>
+          <div class="staff-card">
+            <h4>No Panic From Plain Monsoon Rain</h4>
+            <p>Normal heavy rain that drains safely stays green or watch-level. Escalation happens only when drainage lag and pier/slope tilt back it up.</p>
+          </div>
+          <div class="staff-card">
+            <h4>Fast Dispatch, Clear KM Posts</h4>
+            <p>Every alert maps straight to the affected zone, KM marker, and recommended patrol step so teams waste zero time guessing where to go.</p>
+          </div>`;
+      } else if (tab === "staff") {
+        pane.innerHTML = `
+          <div class="staff-card">
+            <h4>Station Master &amp; Control Desk</h4>
+            <p>Instant go/caution clarity with color-coded SAFE, WATCH, WARNING, and DANGER status per corridor — ready for quick train regulation calls.</p>
+          </div>
+          <div class="staff-card">
+            <h4>PWI &amp; Track Maintainer (Field Crew)</h4>
+            <p>Exact KM post, soil saturation level, and probe health badge so you know whether to carry inspection tools for the slope or just check a loose cable.</p>
+          </div>
+          <div class="staff-card">
+            <h4>Section Engineer (SSE)</h4>
+            <p>Side-by-side rainfall vs. drainage outflow trends and stress simulation before issuing temporary speed restrictions (TSR).</p>
+          </div>`;
+      } else {
+        pane.innerHTML = `
+          <div class="staff-card">
+            <h4>1 · Continuous Trackside Watch</h4>
+            <p>Trackside sensors track rainfall, pore-water moisture, drainage flow, and embankment tilt around the clock.</p>
+          </div>
+          <div class="staff-card">
+            <h4>2 · Smart Fault vs. Risk Split</h4>
+            <p>If a wire cuts or a node stops reporting, it flags separately as a probe issue so staff inspect hardware without mistaking silence for safety.</p>
+          </div>
+          <div class="staff-card">
+            <h4>3 · Actionable Dispatch Brief</h4>
+            <p>Click any corridor card to pull up its structured brief, speed guidance, and field inspection checklist in one tap.</p>
+          </div>`;
+      }
+    }
+
+    function openDrawer(mode) {
+      const title = document.getElementById("drawerTitle");
+      const body = document.getElementById("drawerBody");
+      if (mode === "about") {
+        title.innerHTML = `About RAIL<span class="hi">दृष्टि</span><span>AI</span>`;
+        body.innerHTML = `
+          <div class="about-hero">
+            <div class="about-orb one"></div>
+            <div class="about-orb two"></div>
+            <div class="about-hero-inner">
+              <span class="about-kicker mono">Operations Companion</span>
+              <h3>Safer Tracks.<br/>Smarter Field Decisions.</h3>
+              <p>A crisp, shift-ready command view designed for Indian Railways control desks, Station Masters, PWI crews, and section engineers.</p>
+            </div>
+          </div>
+          <div class="about-tabs mono">
+            <button class="about-tab active" data-atab="overview" onclick="renderAboutTab('overview')">Overview</button>
+            <button class="about-tab" data-atab="staff" onclick="renderAboutTab('staff')">For Staff</button>
+            <button class="about-tab" data-atab="flow" onclick="renderAboutTab('flow')">Workflow</button>
+          </div>
+          <div class="about-pane" id="aboutPane"></div>`;
+        renderAboutTab("overview");
+      } else {
+        const b = latestBrief || {};
+        title.textContent = b.corridor || b.name || "Corridor Brief";
+        body.innerHTML = `<div class="drawer-box"><strong>Action</strong><p style="margin-top:4px;">${b.recommended_action || "Select a corridor first."}</p></div><pre class="mono" style="background:#0f172a;color:#e2e8f0;padding:12px;overflow:auto;font-size:11.5px;border-radius:4px;">${JSON.stringify(b, null, 2)}</pre>`;
+      }
+      document.getElementById("backdrop").classList.add("open");
+      document.getElementById("drawer").classList.add("open");
+    }
+
+    document.getElementById("openAboutBtn").onclick = () => openDrawer("about");
+    document.getElementById("openSelectedBtn").onclick = () => openDrawer("brief");
+    document.getElementById("guideDrawer").onclick = () => openDrawer("brief");
+    document.getElementById("closeDrawer").onclick = () => { document.getElementById("backdrop").classList.remove("open"); document.getElementById("drawer").classList.remove("open"); };
+    document.getElementById("backdrop").onclick = () => document.getElementById("closeDrawer").click();
+
+    const searchInput = document.getElementById("globalSearch");
+    searchInput.oninput = e => { searchQuery = e.target.value; renderTvGrid(); };
+    document.getElementById("searchBtn").onclick = () => { searchQuery = searchInput.value; renderTvGrid(); document.getElementById("gridSection").scrollIntoView({ behavior: "smooth" }); };
+    document.querySelectorAll(".f-btn[data-f]").forEach(btn => btn.onclick = () => { document.querySelectorAll(".f-btn[data-f]").forEach(b => b.classList.remove("active")); btn.classList.add("active"); filter = btn.dataset.f; renderTvGrid(); });
+
+    const tips = [
+      "Click any corridor card or timeline row to trigger the spotlight highlight effect.",
+      "Move the Soil Saturation slider in the simulator to watch the embankment water table rise.",
+      "Toggle Wire Cut to see how probe faults are isolated from ground movement."
+    ];
+    document.getElementById("guideNext").onclick = () => { tipIdx = (tipIdx + 1) % tips.length; document.getElementById("guideMsg").textContent = tips[tipIdx]; };
+    document.getElementById("guideHide").onclick = () => { document.getElementById("guideBubble").style.display = "none"; };
+    document.getElementById("guideImg").onclick = () => { document.getElementById("guideBubble").style.display = "block"; };
+
+    setInterval(() => {
+      animPhase = (animPhase + 0.03) % 1;
+      if (items.length) { renderTimeline(); syncMap(); }
+    }, 1000);
+
+    function applyItems(list) {
+      items = list;
+      const crit = items.filter(x => x.status === "CRITICAL_WATCH").length;
+      const fault = items.filter(x => x.status === "SENSOR_FAULT").length;
+      const nums = items.map(x => x.risk_score).filter(n => typeof n === "number");
+      document.getElementById("kTotal").textContent = items.length;
+      document.getElementById("kCrit").textContent = crit;
+      document.getElementById("kFault").textContent = fault;
+      document.getElementById("kPeak").textContent = nums.length ? `${Math.max(...nums)}/100` : "N/A";
+      renderTimeline(); renderTvGrid(); syncMap();
+      if (items.length) selectCorridor(selected || items[0].id, false);
+    }
+
+    async function load() {
+      try {
+        const res = await fetch(`${API}/api/corridors`);
+        const data = await res.json();
+        applyItems(data.corridors || FALLBACK_ITEMS);
+      } catch {
+        applyItems(FALLBACK_ITEMS);
+      }
+    }
+
+    updateSim();
+    initMap();
+    load();
+  </script>
+</body>
+</html>

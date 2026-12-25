@@ -1,0 +1,77 @@
+{
+  "corridors": [
+    {
+      "id": "MN-JI-01",
+      "name": "Jiribam\u2013Imphal (Noney Valley Bridge, Manipur)",
+      "zone": "NFR (IIIT Manipur Corridor)",
+      "km_post": "Pier 141 High-Pier Viaduct & Approach Slope",
+      "status": "CRITICAL_WATCH",
+      "risk_score": 87,
+      "uncertainty": "\u00b15%",
+      "telemetry": {
+        "rainfall_mm_hr": 48.0,
+        "soil_moisture_pct": 91.4,
+        "tilt_deg": 2.4,
+        "settlement_mm": 7.1,
+        "drainage_index": 0.27
+      },
+      "diagnosis": "INFRASTRUCTURE_ANOMALY",
+      "explanation": "Monsoon saturation on steep valley approach combined with elevated pier-slope tilt (2.4 deg) and low drainage index. Prioritise geotechnical inspection."
+    },
+    {
+      "id": "NE-BS-01",
+      "name": "Bairabi\u2013Sairang (Mizoram)",
+      "zone": "NFR (Northeast)",
+      "km_post": "KM 32.4 - Tunnel 27 Portal",
+      "status": "SENSOR_FAULT",
+      "risk_score": null,
+      "uncertainty": "fault-isolated",
+      "telemetry": {
+        "rainfall_mm_hr": 35.0,
+        "soil_moisture_pct": null,
+        "tilt_deg": null,
+        "drainage_health_pct": 70.0
+      },
+      "diagnosis": "SENSOR_MALFUNCTION",
+      "explanation": "Sustained rainfall paired with rising pore-saturation and accelerating slope tilt (2.1 deg) exceeds site baseline. Prioritise geotechnical inspection.",
+      "device_id": "wokwi-test-01",
+      "updated_at": "2026-12-25T20:25:56.926590+00:00"
+    },
+    {
+      "id": "UK-RK-04",
+      "name": "Rishikesh\u2013Karnaprayag (Uttarakhand)",
+      "zone": "NR (Himalayan)",
+      "km_post": "KM 58.2 - Embankment Cut",
+      "status": "NORMAL_RAIN",
+      "risk_score": 38,
+      "uncertainty": "\u00b14%",
+      "telemetry": {
+        "rainfall_mm_hr": 31.0,
+        "soil_moisture_pct": 64.5,
+        "tilt_deg": 0.2,
+        "settlement_mm": 0.8,
+        "drainage_index": 0.78
+      },
+      "diagnosis": "ENVIRONMENTAL_CHANGE",
+      "explanation": "Moderate rainfall detected, but drainage flow is healthy and tilt/settlement remain within baseline. False alarm suppressed."
+    },
+    {
+      "id": "JK-USB-09",
+      "name": "USBRL Section (Jammu & Kashmir)",
+      "zone": "NR (Northern)",
+      "km_post": "KM 114.7 - Approach Fill",
+      "status": "SENSOR_FAULT",
+      "risk_score": null,
+      "uncertainty": "N/A",
+      "telemetry": {
+        "rainfall_mm_hr": 8.0,
+        "soil_moisture_pct": -1.0,
+        "tilt_deg": 0.1,
+        "settlement_mm": 0.4,
+        "drainage_index": 0.85
+      },
+      "diagnosis": "SENSOR_MALFUNCTION",
+      "explanation": "Soil moisture channel open-circuit (-1.0%). Tagged as hardware fault\u2014NOT a slope failure alert. Dispatch field maintenance."
+    }
+  ]
+}
