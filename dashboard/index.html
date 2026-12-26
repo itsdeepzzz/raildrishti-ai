@@ -107,6 +107,68 @@
       100% { background-position: -50% 0; opacity: 0; }
     }
 
+    /* Startup-grade Arrow Action Button */
+    .rd-launch-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--ir-blue-deep) 0%, var(--ir-blue) 100%);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-decoration: none;
+      box-shadow: 0 6px 18px rgba(12, 58, 107, 0.24);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.22s ease,
+                  background 0.22s ease;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .rd-launch-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(224, 109, 27, 0.32);
+      background: linear-gradient(135deg, var(--ir-blue) 0%, var(--ir-orange) 100%);
+    }
+    .rd-launch-btn .rd-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7);
+      animation: rdPulse 1.8s infinite;
+      flex-shrink: 0;
+    }
+    .rd-launch-btn .rd-arrow {
+      display: inline-grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+      font-size: 13px;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.22s ease;
+      flex-shrink: 0;
+    }
+    .rd-launch-btn:hover .rd-arrow {
+      transform: translate(2px, -2px);
+      background: rgba(255, 255, 255, 0.28);
+    }
+    @keyframes rdPulse {
+      0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7); }
+      70% { box-shadow: 0 0 0 6px rgba(74, 222, 128, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+    }
+    [data-theme="dark"] .rd-launch-btn {
+      border-color: rgba(255, 255, 255, 0.22);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6);
+    }
+
     .masthead { background: var(--surface); border-bottom: 1px solid var(--rule); }
     .masthead-inner {
       max-width: 1440px; margin: 0 auto; padding: 20px 18px;
@@ -153,6 +215,7 @@
       text-decoration: none; border-bottom: 3px solid transparent;
     }
     .nav-link:hover, .nav-link.active { color: var(--ir-blue-dark); border-bottom-color: var(--ir-blue); }
+    .nav-actions { display: flex; align-items: center; gap: 8px; }
     .nav-about {
       background: var(--ir-blue); color: #fff; border: 0; white-space: nowrap;
       padding: 7px 14px; font-size: 12px; font-weight: 700; cursor: pointer; border-radius: 5px; margin: 6px 0;
@@ -184,13 +247,28 @@
 
     .wrap { max-width: 1440px; margin: 0 auto; padding: 14px 16px 40px; }
 
-    .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+    .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 10px; }
     .kpi-card { background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--ir-blue); border-radius: 7px; padding: 12px 14px; box-shadow: var(--shadow-sm); }
     .kpi-card.crit { border-left-color: var(--ir-red); }
     .kpi-card.fault { border-left-color: var(--ir-purple); }
     .kpi-card.peak { border-left-color: var(--ir-orange); }
     .kpi-card span { display: block; font-size: 10.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; }
     .kpi-card strong { display: block; font-size: 22px; font-weight: 800; margin-top: 2px; }
+
+    .telemetry-strip {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      background: var(--surface); border: 1px solid var(--rule); border-radius: 7px;
+      padding: 9px 14px; margin-bottom: 16px; font-size: 11.5px; color: var(--muted); box-shadow: var(--shadow-sm);
+    }
+    .telemetry-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .live-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 700; background: rgba(22, 163, 74, 0.14); color: var(--ir-green);
+      border: 1px solid rgba(22, 163, 74, 0.35);
+    }
+    .live-pill.stale {
+      background: rgba(217, 119, 6, 0.14); color: var(--ir-amber); border-color: rgba(217, 119, 6, 0.35);
+    }
 
     .wall { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; margin-bottom: 18px; }
     .panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 7px; overflow: hidden; box-shadow: var(--shadow-sm); }
@@ -281,8 +359,8 @@
     .stats span { display: block; color: var(--muted); font-size: 10px; }
 
     .readiness-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 22px; }
-    .ready-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 7px; padding: 12px 14px; }
-    .ready-badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 3px; background: var(--ir-blue-light); color: var(--ir-blue-dark); margin-bottom: 6px; }
+    .ready-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 7px; padding: 12px 14px; display: flex; flex-direction: column; }
+    .ready-badge { display: inline-block; width: fit-content; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 3px; background: var(--ir-blue-light); color: var(--ir-blue-dark); margin-bottom: 6px; }
     .ready-card h4 { font-size: 13.5px; color: var(--ink); font-weight: 700; }
     .ready-card p { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
 
@@ -428,7 +506,20 @@
         <a class="nav-link" href="#gridSection">Zones</a>
         <a class="nav-link" href="#faqSection">FAQs</a>
       </div>
-      <button class="nav-about" id="openAboutBtn">About</button>
+      <div class="nav-actions">
+        <a href="https://wokwi.com/projects/484463484362814465"
+           target="_blank"
+           rel="noopener"
+           class="rd-launch-btn"
+           style="padding:6px 12px;font-size:11px;margin:6px 0;">
+          <span style="display:inline-flex;align-items:center;gap:6px;">
+            <span class="rd-dot"></span>
+            <span>Live Wokwi</span>
+          </span>
+          <span class="rd-arrow" style="width:18px;height:18px;font-size:11px;">↗</span>
+        </a>
+        <button class="nav-about" id="openAboutBtn">About</button>
+      </div>
     </div>
   </nav>
 
@@ -479,6 +570,15 @@
       <div class="kpi-card crit"><span>Critical</span><strong id="kCrit" style="color:var(--ir-red)">--</strong></div>
       <div class="kpi-card fault"><span>Probe Faults</span><strong id="kFault" style="color:var(--ir-purple)">--</strong></div>
       <div class="kpi-card peak"><span>Peak Risk</span><strong id="kPeak">--</strong></div>
+    </section>
+
+    <section class="telemetry-strip mono" aria-label="Live Wokwi telemetry status">
+      <div class="telemetry-meta">
+        <span class="live-pill" id="livePill"><span class="rd-dot" style="background:currentColor;box-shadow:none;animation:none;"></span><span id="liveStateText">LIVE · 5S POLL</span></span>
+        <span>Node: <strong id="tDevice" style="color:var(--ink);">esp32-wokwi-01</strong></span>
+        <span>Updated: <strong id="tUpdated" style="color:var(--ink);">syncing...</strong></span>
+      </div>
+      <button type="button" class="sim-btn" id="forceSyncBtn" onclick="load(true)">Sync Now</button>
     </section>
 
     <section class="wall" id="mapSection">
@@ -646,9 +746,21 @@
         <p>Live corridor briefs, risk filtering, and India-bounded map replay.</p>
       </div>
       <div class="ready-card">
-        <span class="ready-badge mono">SIMULATOR</span>
-        <h4>Wokwi &amp; Edge Twins</h4>
-        <p>Multi-sensor tilt, moisture, and acoustic scenarios validated offline.</p>
+        <span class="ready-badge mono">LIVE WOKWI</span>
+        <h4>ESP32 RTMS Circuit</h4>
+        <p>DHT22 &amp; HC-SR04 live telemetry pushing to Render API.</p>
+        <a id="wokwiLiveLink"
+           href="https://wokwi.com/projects/484463484362814465"
+           target="_blank"
+           rel="noopener"
+           class="rd-launch-btn"
+           style="margin-top:10px;width:100%;">
+          <span style="display:inline-flex;align-items:center;gap:8px;">
+            <span class="rd-dot"></span>
+            <span>Open Live Circuit</span>
+          </span>
+          <span class="rd-arrow">↗</span>
+        </a>
       </div>
       <div class="ready-card">
         <span class="ready-badge mono">FAULT LOGIC</span>
@@ -729,6 +841,7 @@
           <li><a href="#mapSection">Live Corridor Map</a></li>
           <li><a href="#simSection">Monsoon Simulator</a></li>
           <li><a href="#faqSection">FAQs</a></li>
+          <li><a href="https://wokwi.com/projects/484463484362814465" target="_blank" rel="noopener">Live Wokwi ESP32 Circuit ↗</a></li>
         </ul>
       </div>
       <div class="footer-col">
@@ -831,7 +944,7 @@
     }
     document.querySelectorAll("img[data-base]").forEach(img => { img.onerror = () => swapAsset(img); swapAsset(img); });
 
-    let items = [], filter = "ALL", searchQuery = "", selected = null, latestBrief = null, map, markers = {}, animPhase = 0;
+    let items = [], filter = "ALL", searchQuery = "", selected = null, latestBrief = null, map, markers = {}, animPhase = 0, isFetching = false;
 
     function renderTier(tier) {
       activeTier = tier;
@@ -1016,6 +1129,25 @@
       });
     }
 
+    function updateTelemetryStrip(list, isLive) {
+      const pill = document.getElementById("livePill");
+      const stateText = document.getElementById("liveStateText");
+      const nodeEl = document.getElementById("tDevice");
+      const updEl = document.getElementById("tUpdated");
+
+      const focusCorridor = list.find(x => x.id === (selected || "NE-BS-01")) || list[0];
+      if (focusCorridor?.device_id) nodeEl.textContent = focusCorridor.device_id;
+      if (focusCorridor?.updated_at) {
+        const dt = new Date(focusCorridor.updated_at);
+        updEl.textContent = Number.isNaN(dt.getTime()) ? focusCorridor.updated_at : dt.toLocaleTimeString();
+      } else {
+        updEl.textContent = new Date().toLocaleTimeString();
+      }
+
+      pill.classList.toggle("stale", !isLive);
+      stateText.textContent = isLive ? "LIVE · 5S POLL" : "CACHED · RETRYING";
+    }
+
     async function selectCorridor(id, withFx = false) {
       selected = id;
       renderTimeline(); renderTvGrid(); syncMap();
@@ -1023,9 +1155,12 @@
       const row = items.find(x => x.id === id);
       if (row && COORDS[id]) document.getElementById("mapFocus").textContent = `${row.id} · ${COORDS[id].label}`;
       try {
-        const res = await fetch(`${API}/api/corridors/${id}/brief`);
+        const res = await fetch(`${API}/api/corridors/${id}/brief`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         latestBrief = await res.json();
-        document.getElementById("guideMsg").textContent = `${latestBrief.corridor || row.name}: ${latestBrief.recommended_action}`;
+        const actionText = latestBrief.recommended_action || latestBrief.brief?.recommended_action || row?.recommended_action || "";
+        const label = latestBrief.corridor || row?.name || id;
+        if (actionText) document.getElementById("guideMsg").textContent = `${label}: ${actionText}`;
       } catch {
         latestBrief = row || null;
         if (row) document.getElementById("guideMsg").textContent = `${row.name}: ${row.recommended_action}`;
@@ -1078,8 +1213,9 @@
         renderAboutTab("overview");
       } else {
         const b = latestBrief || {};
+        const action = b.recommended_action || b.brief?.recommended_action || "Select a corridor first.";
         title.textContent = b.corridor || b.name || "Corridor Brief";
-        body.innerHTML = `<div class="drawer-box"><strong>Action</strong><p style="margin-top:4px;">${b.recommended_action || "Select a corridor first."}</p></div><pre class="mono" style="background:#0f172a;color:#e2e8f0;padding:12px;overflow:auto;font-size:11.5px;border-radius:4px;">${JSON.stringify(b, null, 2)}</pre>`;
+        body.innerHTML = `<div class="drawer-box"><strong>Action</strong><p style="margin-top:4px;">${action}</p></div><pre class="mono" style="background:#0f172a;color:#e2e8f0;padding:12px;overflow:auto;font-size:11.5px;border-radius:4px;">${JSON.stringify(b, null, 2)}</pre>`;
       }
       document.getElementById("backdrop").classList.add("open");
       document.getElementById("drawer").classList.add("open");
@@ -1110,7 +1246,7 @@
       if (items.length) { renderTimeline(); syncMap(); }
     }, 1000);
 
-    function applyItems(list) {
+    function applyItems(list, isLive) {
       items = list;
       const crit = items.filter(x => x.status === "CRITICAL_WATCH").length;
       const fault = items.filter(x => x.status === "SENSOR_FAULT").length;
@@ -1119,23 +1255,34 @@
       document.getElementById("kCrit").textContent = crit;
       document.getElementById("kFault").textContent = fault;
       document.getElementById("kPeak").textContent = nums.length ? `${Math.max(...nums)}/100` : "N/A";
+      updateTelemetryStrip(items, isLive);
       renderTimeline(); renderTvGrid(); syncMap();
-      if (items.length) selectCorridor(selected || items[0].id, false);
+      if (items.length && !selected) selectCorridor(items[0].id, false);
     }
 
-    async function load() {
+    async function load(manual = false) {
+      if (isFetching) return;
+      isFetching = true;
+      const btn = document.getElementById("forceSyncBtn");
+      if (manual && btn) btn.textContent = "Syncing...";
       try {
-        const res = await fetch(`${API}/api/corridors`);
+        const res = await fetch(`${API}/api/corridors`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        applyItems(data.corridors || FALLBACK_ITEMS);
+        const list = Array.isArray(data) ? data : (data.corridors || FALLBACK_ITEMS);
+        applyItems(list, true);
       } catch {
-        applyItems(FALLBACK_ITEMS);
+        applyItems(items.length ? items : FALLBACK_ITEMS, false);
+      } finally {
+        isFetching = false;
+        if (btn) btn.textContent = "Sync Now";
       }
     }
 
     updateSim();
     initMap();
     load();
+    setInterval(() => load(false), 5000);
   </script>
 </body>
 </html>
