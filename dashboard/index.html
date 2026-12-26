@@ -56,7 +56,6 @@
     }
     .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
 
-    /* Rapido-style bold geometric + Devanagari mixture wordmark */
     .rd-wordmark {
       font-family: "Syne", "Plus Jakarta Sans", sans-serif;
       font-weight: 800;
@@ -73,7 +72,6 @@
       letter-spacing: 0;
     }
 
-    /* Video-Editing Style Spotlight / Focus Highlight Animation */
     @keyframes fxSpotlight {
       0% {
         transform: scale(1);
@@ -109,7 +107,6 @@
       100% { background-position: -50% 0; opacity: 0; }
     }
 
-    /* Enlarged Masthead */
     .masthead { background: var(--surface); border-bottom: 1px solid var(--rule); }
     .masthead-inner {
       max-width: 1440px; margin: 0 auto; padding: 20px 18px;
@@ -140,7 +137,6 @@
     }
     .util-btn.active, .util-btn:hover { background: var(--ir-blue-light); border-color: var(--ir-blue); color: var(--ir-blue-dark); }
 
-    /* Subnav */
     .subnav {
       position: sticky; top: 0; z-index: 50;
       background: var(--surface); border-bottom: 2px solid var(--ir-blue);
@@ -162,7 +158,6 @@
       padding: 7px 14px; font-size: 12px; font-weight: 700; cursor: pointer; border-radius: 5px; margin: 6px 0;
     }
 
-    /* Carousel */
     .carousel { max-width: 1440px; margin: 14px auto 0; padding: 0 16px; }
     .carousel-frame {
       position: relative; height: 280px; overflow: hidden;
@@ -189,7 +184,6 @@
 
     .wrap { max-width: 1440px; margin: 0 auto; padding: 14px 16px 40px; }
 
-    /* KPI Strip */
     .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
     .kpi-card { background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--ir-blue); border-radius: 7px; padding: 12px 14px; box-shadow: var(--shadow-sm); }
     .kpi-card.crit { border-left-color: var(--ir-red); }
@@ -198,7 +192,6 @@
     .kpi-card span { display: block; font-size: 10.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; }
     .kpi-card strong { display: block; font-size: 22px; font-weight: 800; margin-top: 2px; }
 
-    /* Command Wall */
     .wall { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; margin-bottom: 18px; }
     .panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 7px; overflow: hidden; box-shadow: var(--shadow-sm); }
     .panel-hd {
@@ -222,7 +215,6 @@
     .train-marker.SENSOR_FAULT { background: var(--ir-purple); }
     .stations-lbl { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-top: 2px; }
 
-    /* Realistic Earthwork & Monsoon Stress Simulator */
     .sim-panel {
       background: var(--surface); border: 1px solid var(--rule); border-radius: 8px;
       padding: 18px; margin-bottom: 18px; box-shadow: var(--shadow-sm); border-top: 3px solid var(--ir-orange);
@@ -260,7 +252,6 @@
     .sim-out span { display: block; font-size: 9.5px; color: #cbd5e1; text-transform: uppercase; }
     .sim-out strong { display: block; font-size: 13.5px; font-weight: 800; margin-top: 2px; }
 
-    /* Graded Action Matrix */
     .action-matrix { background: var(--surface); border: 1px solid var(--rule); border-radius: 7px; padding: 15px; margin-bottom: 18px; box-shadow: var(--shadow-sm); }
     .action-matrix-hd { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
     .action-matrix-hd h2 { font-size: 16.5px; font-weight: 800; color: var(--ir-blue-dark); }
@@ -272,7 +263,6 @@
     .tier-tab.active[data-tier="DANGER"] { background: var(--ir-red); color: #fff; border-color: var(--ir-red); }
     .tier-detail { display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px; background: var(--surface-2); border: 1px solid var(--rule); border-radius: 6px; padding: 12px; font-size: 13px; }
 
-    /* Active Zones Grid */
     .tv-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
     .filter-row { display: flex; flex-wrap: wrap; gap: 6px; }
     .f-btn { background: var(--surface); color: var(--muted); border: 1px solid var(--rule); padding: 7px 12px; font-size: 12px; font-weight: 600; cursor: pointer; border-radius: 5px; }
@@ -290,14 +280,12 @@
     .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--rule); font-size: 11.5px; }
     .stats span { display: block; color: var(--muted); font-size: 10px; }
 
-    /* Readiness Pipeline Strip */
     .readiness-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 22px; }
     .ready-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 7px; padding: 12px 14px; }
     .ready-badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 3px; background: var(--ir-blue-light); color: var(--ir-blue-dark); margin-bottom: 6px; }
     .ready-card h4 { font-size: 13.5px; color: var(--ink); font-weight: 700; }
     .ready-card p { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
 
-    /* FAQs */
     .faq-section h2 { font-size: 19px; color: var(--ir-blue-dark); margin-bottom: 11px; font-weight: 800; }
     .faq-list { display: grid; gap: 9px; }
     details.faq { background: var(--surface); border: 1px solid var(--rule); border-radius: 7px; box-shadow: var(--shadow-sm); }
@@ -307,7 +295,6 @@
     details.faq[open] summary::after { content: "−"; }
     details.faq p { padding: 0 16px 14px; font-size: 13px; line-height: 1.65; color: var(--muted); }
 
-    /* Interactive Abstract About Drawer */
     .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.62); backdrop-filter: blur(3px); z-index: 70; display: none; }
     .backdrop.open { display: block; }
     .drawer { position: fixed; top: 0; right: -520px; width: min(500px, 96vw); height: 100vh; background: var(--surface); border-left: 3px solid var(--ir-orange); z-index: 80; transition: right 0.28s cubic-bezier(0.22, 1, 0.36, 1); display: flex; flex-direction: column; overflow: hidden; }
@@ -316,7 +303,6 @@
     .drawer-bd { position: relative; flex: 1; padding: 20px; overflow-y: auto; font-size: 13.5px; line-height: 1.65; color: var(--ink); }
     .drawer-box { background: var(--ir-blue-light); border-left: 3px solid var(--ir-blue); padding: 12px 14px; margin: 12px 0; border-radius: 5px; }
 
-    /* Abstract Animated Orbs inside About */
     .about-hero {
       position: relative; overflow: hidden; border-radius: 12px; padding: 20px 18px; margin-bottom: 16px;
       background: linear-gradient(135deg, #071b33 0%, #0e3866 55%, #164e87 100%);
@@ -354,7 +340,6 @@
     .staff-card h4 { font-size: 13.5px; font-weight: 800; color: var(--ir-blue-dark); margin-bottom: 3px; }
     .staff-card p { font-size: 12.5px; color: var(--muted); line-height: 1.52; }
 
-    /* Floating Engineer Guide Mascot */
     .guide-float { position: fixed; right: 18px; bottom: 14px; z-index: 60; display: flex; align-items: flex-end; gap: 10px; max-width: 420px; pointer-events: none; }
     .guide-bubble { pointer-events: auto; background: var(--surface); color: var(--ink); border: 1.5px solid var(--ir-blue); border-radius: 14px 14px 2px 14px; padding: 11px 14px; font-size: 12.2px; line-height: 1.45; box-shadow: 0 10px 26px rgba(14, 67, 122, 0.24); }
     .guide-bubble strong { display: block; color: var(--ir-blue-dark); font-size: 10.5px; text-transform: uppercase; margin-bottom: 3px; }
@@ -363,7 +348,6 @@
     .guide-avatar { pointer-events: auto; width: 124px; height: auto; object-fit: contain; cursor: pointer; filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.35)); animation: guideBob 3s ease-in-out infinite; }
     @keyframes guideBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
 
-    /* Footer with Faded Rail Image */
     .ir-footer { position: relative; overflow: hidden; background: linear-gradient(135deg, rgba(7,34,63,0.96) 0%, rgba(12,58,107,0.92) 100%); color: #e8f2fc; border-top: 4px solid var(--ir-orange); margin-top: 24px; }
     .ir-footer-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.18; pointer-events: none; }
     .ir-footer-content { position: relative; z-index: 1; max-width: 1440px; margin: 0 auto; padding: 36px 18px 22px; display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 24px; }
@@ -379,7 +363,6 @@
     .footer-bottom { position: relative; z-index: 1; border-top: 1px solid rgba(255,255,255,0.16); background: rgba(4, 20, 38, 0.55); }
     .footer-bottom-inner { max-width: 1440px; margin: 0 auto; padding: 12px 18px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font-size: 11.5px; color: #b9d3ee; }
 
-    /* Mobile Responsive */
     @media (max-width: 960px) {
       .wall, .sim-grid, .tier-detail, .ir-footer-content { grid-template-columns: 1fr; }
       .kpi-strip, .readiness-grid { grid-template-columns: repeat(2, 1fr); }
@@ -456,7 +439,7 @@
         <div class="slide-caption">
           <div>
             <span class="slide-chip mono">NFR · MANIPUR</span>
-            <h2>Jiribam–Imphal (Noney Valley Viaduct)</h2>
+            <h2>Jiribam-Imphal (Noney Valley Viaduct)</h2>
             <p>High-pier valley slope monitoring, pore-pressure correlation &amp; pre-trigger fault capture.</p>
           </div>
           <button class="slide-btn mono" onclick="selectCorridor('MN-JI-01', true)">Inspect</button>
@@ -467,7 +450,7 @@
         <div class="slide-caption">
           <div>
             <span class="slide-chip mono">NR · UTTARAKHAND</span>
-            <h2>Rishikesh–Karnaprayag Portal Watch</h2>
+            <h2>Rishikesh-Karnaprayag Portal Watch</h2>
             <p>Separates healthy monsoon drainage from embankment settlement precursors.</p>
           </div>
           <button class="slide-btn mono" onclick="selectCorridor('UK-RK-04', true)">Inspect</button>
@@ -478,7 +461,7 @@
         <div class="slide-caption">
           <div>
             <span class="slide-chip mono">NFR · MIZORAM</span>
-            <h2>Bairabi–Sairang Monsoon Twin</h2>
+            <h2>Bairabi-Sairang Monsoon Twin</h2>
             <p>Multi-sensor tilt, moisture &amp; drainage baselines with uncertainty-bounded risk scores.</p>
           </div>
           <button class="slide-btn mono" onclick="selectCorridor('NE-BS-01', true)">Inspect</button>
@@ -509,7 +492,6 @@
       </div>
     </section>
 
-    <!-- Realistic Layered Earthwork & Monsoon Stress Simulator -->
     <section class="sim-panel" id="simSection">
       <div class="sim-hd">
         <div>
@@ -716,7 +698,6 @@
     <div class="drawer-bd" id="drawerBody"></div>
   </aside>
 
-  <!-- Floating Engineer Guide Mascot -->
   <div class="guide-float" id="guideFloat">
     <div class="guide-bubble" id="guideBubble">
       <strong>Corridor Guide</strong>
@@ -730,7 +711,6 @@
     <img class="guide-avatar" id="guideImg" data-base="assets/engineer-mascot" alt="Engineer Guide" />
   </div>
 
-  <!-- Footer with Faded Rail Image -->
   <footer class="ir-footer">
     <img class="ir-footer-bg" data-base="assets/nfr-monsoon-span" alt="" aria-hidden="true" />
     <div class="ir-footer-content">
@@ -784,15 +764,15 @@
     };
 
     const COORDS = {
-      "MN-JI-01": { from: [24.80, 93.02], to: [24.81, 93.93], label: "Jiribam → Imphal" },
-      "NE-BS-01": { from: [24.75, 92.53], to: [23.73, 92.72], label: "Bairabi → Sairang" },
-      "UK-RK-04": { from: [30.08, 78.26], to: [30.33, 79.13], label: "Rishikesh → Karnaprayag" },
-      "JK-USB-09": { from: [32.72, 74.85], to: [33.74, 75.15], label: "Jammu → Banihal" }
+      "MN-JI-01": { from: [24.80, 93.02], to: [24.81, 93.93], label: "Jiribam -> Imphal" },
+      "NE-BS-01": { from: [24.75, 92.53], to: [23.73, 92.72], label: "Bairabi -> Sairang" },
+      "UK-RK-04": { from: [30.08, 78.26], to: [30.33, 79.13], label: "Rishikesh -> Karnaprayag" },
+      "JK-USB-09": { from: [32.72, 74.85], to: [33.74, 75.15], label: "Jammu -> Banihal" }
     };
     const FALLBACK_ITEMS = [
-      { id: "MN-JI-01", zone: "NFR", name: "Jiribam–Imphal Viaduct", km_post: "KM 112.4", status: "CRITICAL_WATCH", diagnosis: "INFRASTRUCTURE_ANOMALY", risk_score: 84, telemetry: { rainfall_mm_hr: 42, soil_moisture_pct: 88, tilt_deg: 1.9 }, recommended_action: "Dispatch PWI slope inspection & impose temporary speed watch." },
-      { id: "NE-BS-01", zone: "NFR", name: "Bairabi–Sairang Span", km_post: "KM 64.0", status: "SENSOR_FAULT", diagnosis: "SENSOR_MALFUNCTION", risk_score: null, telemetry: { rainfall_mm_hr: 29, soil_moisture_pct: null, tilt_deg: null }, recommended_action: "Channel silent — mark UNKNOWN and verify tilt/moisture probe." },
-      { id: "UK-RK-04", zone: "NR", name: "Rishikesh–Karnaprayag Portal", km_post: "KM 48.2", status: "NORMAL_RAIN", diagnosis: "ENVIRONMENTAL_CHANGE", risk_score: 26, telemetry: { rainfall_mm_hr: 18, soil_moisture_pct: 52, tilt_deg: 0.2 }, recommended_action: "Healthy drainage response; continue scheduled telemetry." }
+      { id: "MN-JI-01", zone: "NFR", name: "Jiribam-Imphal Viaduct", km_post: "KM 112.4", status: "CRITICAL_WATCH", diagnosis: "INFRASTRUCTURE_ANOMALY", risk_score: 84, telemetry: { rainfall_mm_hr: 42, soil_moisture_pct: 88, tilt_deg: 1.9 }, recommended_action: "Dispatch PWI slope inspection & impose temporary speed watch." },
+      { id: "NE-BS-01", zone: "NFR", name: "Bairabi-Sairang Span", km_post: "KM 64.0", status: "SENSOR_FAULT", diagnosis: "SENSOR_MALFUNCTION", risk_score: null, telemetry: { rainfall_mm_hr: 29, soil_moisture_pct: null, tilt_deg: null }, recommended_action: "Channel silent - mark UNKNOWN and verify tilt/moisture probe." },
+      { id: "UK-RK-04", zone: "NR", name: "Rishikesh-Karnaprayag Portal", km_post: "KM 48.2", status: "NORMAL_RAIN", diagnosis: "ENVIRONMENTAL_CHANGE", risk_score: 26, telemetry: { rainfall_mm_hr: 18, soil_moisture_pct: 52, tilt_deg: 0.2 }, recommended_action: "Healthy drainage response; continue scheduled telemetry." }
     ];
     const PROTOCOLS = {
       SAFE: { meaning: "Baselines normal; drainage absorbing runoff.", action: "Standard scheduled patrol; no restriction." },
@@ -807,7 +787,6 @@
       FAULT: { rain: 36, moist: 60, tilt: 5, drain: 70, fault: true }
     };
 
-    // Theme Toggle
     const themeBtn = document.getElementById("themeBtn");
     function setTheme(t) {
       document.documentElement.setAttribute("data-theme", t);
@@ -817,7 +796,6 @@
     setTheme(localStorage.getItem("rd_theme") || "light");
     themeBtn.onclick = () => setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
 
-    // Font Scale & Language
     let fontScale = 1, activeTier = "DANGER", tipIdx = 0;
     const applyFontScale = () => document.documentElement.style.setProperty("--font-scale", String(fontScale));
     document.getElementById("fontDec").onclick = () => { fontScale = Math.max(0.9, fontScale - 0.05); applyFontScale(); };
@@ -860,7 +838,7 @@
       document.querySelectorAll(".tier-tab").forEach(b => b.classList.toggle("active", b.dataset.tier === tier));
       const p = PROTOCOLS[tier];
       document.getElementById("tierDetail").innerHTML = `
-        <div><strong class="mono">${tier} — Condition</strong><p style="margin-top:4px;color:var(--muted);">${p.meaning}</p></div>
+        <div><strong class="mono">${tier} - Condition</strong><p style="margin-top:4px;color:var(--muted);">${p.meaning}</p></div>
         <div><strong class="mono">Required Action</strong><p style="margin-top:4px;color:var(--ink);">${p.action}</p></div>
       `;
     }
@@ -933,7 +911,7 @@
         oTier.textContent = "FAULT";
         oTier.style.color = "#d8b4fe";
         oSpeed.textContent = "Check Wire";
-        document.getElementById("guideMsg").textContent = "Sensor channel silent — inspect field wiring before clearing section.";
+        document.getElementById("guideMsg").textContent = "Sensor channel silent - inspect field wiring before clearing section.";
         return;
       }
 
@@ -999,8 +977,8 @@
 
     function renderTimeline() {
       document.getElementById("timelineList").innerHTML = items.map((c, idx) => {
-        const cfg = COORDS[c.id] || { label: "Start → End" };
-        const [stnA, stnB] = cfg.label.split(" → ");
+        const cfg = COORDS[c.id] || { label: "Start -> End" };
+        const [stnA, stnB] = cfg.label.split(" -> ");
         const pct = Math.round(((animPhase + idx * 0.23) % 1) * 86 + 7);
         return `
           <div class="line-card ${c.id === selected ? "active" : ""}" data-cid="${c.id}" onclick="selectCorridor('${c.id}', true)">
@@ -1060,46 +1038,19 @@
       if (!pane) return;
       if (tab === "overview") {
         pane.innerHTML = `
-          <div class="staff-card">
-            <h4>Built for Live Track Safety</h4>
-            <p>RAILदृष्टि AI helps railway control rooms and field staff catch embankment stress, waterlogging, and slope creep early — before they force emergency blocks.</p>
-          </div>
-          <div class="staff-card">
-            <h4>No Panic From Plain Monsoon Rain</h4>
-            <p>Normal heavy rain that drains safely stays green or watch-level. Escalation happens only when drainage lag and pier/slope tilt back it up.</p>
-          </div>
-          <div class="staff-card">
-            <h4>Fast Dispatch, Clear KM Posts</h4>
-            <p>Every alert maps straight to the affected zone, KM marker, and recommended patrol step so teams waste zero time guessing where to go.</p>
-          </div>`;
+          <div class="staff-card"><h4>Built for Live Track Safety</h4><p>RAILदृष्टि AI helps railway control rooms and field staff catch embankment stress, waterlogging, and slope creep early.</p></div>
+          <div class="staff-card"><h4>No Panic From Plain Monsoon Rain</h4><p>Normal heavy rain that drains safely stays green or watch-level. Escalation happens only when drainage lag and pier/slope tilt back it up.</p></div>
+          <div class="staff-card"><h4>Fast Dispatch, Clear KM Posts</h4><p>Every alert maps straight to the affected zone, KM marker, and recommended patrol step.</p></div>`;
       } else if (tab === "staff") {
         pane.innerHTML = `
-          <div class="staff-card">
-            <h4>Station Master &amp; Control Desk</h4>
-            <p>Instant go/caution clarity with color-coded SAFE, WATCH, WARNING, and DANGER status per corridor — ready for quick train regulation calls.</p>
-          </div>
-          <div class="staff-card">
-            <h4>PWI &amp; Track Maintainer (Field Crew)</h4>
-            <p>Exact KM post, soil saturation level, and probe health badge so you know whether to carry inspection tools for the slope or just check a loose cable.</p>
-          </div>
-          <div class="staff-card">
-            <h4>Section Engineer (SSE)</h4>
-            <p>Side-by-side rainfall vs. drainage outflow trends and stress simulation before issuing temporary speed restrictions (TSR).</p>
-          </div>`;
+          <div class="staff-card"><h4>Station Master &amp; Control Desk</h4><p>Instant go/caution clarity with color-coded SAFE, WATCH, WARNING, and DANGER status per corridor.</p></div>
+          <div class="staff-card"><h4>PWI &amp; Track Maintainer (Field Crew)</h4><p>Exact KM post, soil saturation level, and probe health badge so you know whether to inspect the slope or check wiring.</p></div>
+          <div class="staff-card"><h4>Section Engineer (SSE)</h4><p>Side-by-side rainfall vs. drainage outflow trends and stress simulation before issuing speed restrictions.</p></div>`;
       } else {
         pane.innerHTML = `
-          <div class="staff-card">
-            <h4>1 · Continuous Trackside Watch</h4>
-            <p>Trackside sensors track rainfall, pore-water moisture, drainage flow, and embankment tilt around the clock.</p>
-          </div>
-          <div class="staff-card">
-            <h4>2 · Smart Fault vs. Risk Split</h4>
-            <p>If a wire cuts or a node stops reporting, it flags separately as a probe issue so staff inspect hardware without mistaking silence for safety.</p>
-          </div>
-          <div class="staff-card">
-            <h4>3 · Actionable Dispatch Brief</h4>
-            <p>Click any corridor card to pull up its structured brief, speed guidance, and field inspection checklist in one tap.</p>
-          </div>`;
+          <div class="staff-card"><h4>1 · Continuous Trackside Watch</h4><p>Trackside sensors track rainfall, pore-water moisture, drainage flow, and embankment tilt around the clock.</p></div>
+          <div class="staff-card"><h4>2 · Smart Fault vs. Risk Split</h4><p>If a wire cuts or a node stops reporting, it flags separately as a probe issue.</p></div>
+          <div class="staff-card"><h4>3 · Actionable Dispatch Brief</h4><p>Click any corridor card to pull up its structured brief and field checklist.</p></div>`;
       }
     }
 
@@ -1115,7 +1066,7 @@
             <div class="about-hero-inner">
               <span class="about-kicker mono">Operations Companion</span>
               <h3>Safer Tracks.<br/>Smarter Field Decisions.</h3>
-              <p>A crisp, shift-ready command view designed for Indian Railways control desks, Station Masters, PWI crews, and section engineers.</p>
+              <p>A crisp, shift-ready command view designed for Indian Railways control desks and field crews.</p>
             </div>
           </div>
           <div class="about-tabs mono">
